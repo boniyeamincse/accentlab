@@ -1804,3 +1804,87 @@ button:disabled {
     width: 100%;
   }
 }
+
+/* FM Radio */
+.radioGroup {
+  margin-bottom: 14px;
+}
+.radioGroup h3 {
+  background: #fbeef0;
+  margin: 0;
+  font-size: 15px;
+}
+.radioRow {
+  align-items: center;
+  gap: 12px;
+}
+.radioRow .grow {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.radioRow small:last-child {
+  color: #5f6b68;
+}
+.radioRow button {
+  flex: none;
+}
+.radioRow button.playing {
+  color: white;
+  background: #b23a48;
+  border-color: #b23a48;
+}
+.radioNight {
+  color: #a5520f;
+}
+#radioStatus:empty {
+  display: none;
+}
+.radioPractice ol {
+  padding-left: 20px;
+}
+#radioMini {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 84px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+  padding: 6px 6px 6px 14px;
+  border-radius: 999px;
+  background: #b23a48;
+  color: white;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+  font-size: 14px;
+}
+#radioMini a {
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+#radioMini span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#radioMini button {
+  border: 0;
+  background: rgb(255 255 255 / 0.2);
+  color: white;
+  border-radius: 999px;
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+@media (min-width: 881px) {
+  #radioMini {
+    bottom: 20px;
+  }
+}

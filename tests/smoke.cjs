@@ -39,7 +39,7 @@ const assert = require('node:assert/strict')
       await p.click('nav a[href="#learn"]')
       await p.click('.tileLink[href="#' + id + '"]')
     }
-    assert.equal(await p.locator('.tileLink').count(), 8)
+    assert.equal(await p.locator('.tileLink').count(), 9)
     await p.reload()
     await p.click('.tileLink[href="#vocabulary"]')
     assert.equal(await p.locator('.wordCard').count(), 12)

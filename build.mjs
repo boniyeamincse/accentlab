@@ -16,6 +16,7 @@ const files = [
   'phonics-audio.js',
   'phonics-data.js',
   'phonics.js',
+  'radio.js',
   'podcasts.js',
   'sections.js',
   'dashboard.js',

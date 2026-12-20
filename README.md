@@ -79,6 +79,10 @@ The Phonics card (first on the home page) has 7 levels and 60 lessons, from lett
 
 Sound and keyword recordings come from Wikimedia Commons (CC BY-SA 3.0, CC0 and public domain); credits are listed in the app under Phonics → Audio credits and in phonics-audio.js. Run `node scripts/fetch-phonics-audio.mjs` to refetch them. Words without a recording use the browser voice. Test with `node tests/phonics.cjs`.
 
+## FM Radio
+
+The FM Radio card plays 9 live American talk and news stations (NPR member stations, C-SPAN Radio, Bloomberg Radio) for real-speed listening. Streams belong to the stations; AccentLab only plays their public HTTPS streams. Stream URLs come from the open Radio Browser directory; if one stops working the player asks Radio Browser for a fresh URL by station ID. Each station shows its local time, and overnight NPR stations are flagged because they often carry BBC World Service. Listening time counts toward the daily goal (10 minutes, 5 for the daily plan) and the radio keeps playing with a mini player while you study elsewhere. `node tests/radio.cjs` needs internet. Chromium test builds lack AAC, so the test uses an MP3 station.
+
 ## Reading and Speaking
 
 Open #reading for the 100-story library grouped by topic. #stories resumes the reader. Open #speaking for 120 speaking tasks across six levels (24 English lesson tasks and 96 standalone prompts in speaking.js) with separate practice progress.

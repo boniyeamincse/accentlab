@@ -77,4 +77,15 @@ const sections = [
     render: podcastHome,
     getProgress: podcastProgress,
   },
+  {
+    id: 'radio',
+    title: 'FM Radio',
+    description: 'Live American talk and news radio.',
+    icon: 'radio',
+    color: '#b23a48',
+    route: '#radio',
+    enabled: true,
+    render: radioHome,
+    getProgress: radioProgress,
+  },
 ]

@@ -25,6 +25,7 @@ const paths = {
   video: 'M3 5h18v14H3ZM10 9l5 3-5 3Z',
   bulb: 'M9 18c0-5-4-4-4-9a7 7 0 0 1 14 0c0 5-4 4-4 9ZM10 22h4',
   target: 'M21 12a9 9 0 1 1-9-9m0 5a4 4 0 1 0 4 4m-4 0L22 2M17 7V3m0 4h4',
+  radio: 'M4 9h16v11H4ZM8 9l9-5M8 15a2 2 0 1 0 0-.01M14 13h3m-3 3h3',
   abc: 'M2 20 7 5l5 15M4 15h6M14 5v15h4.5a3.5 3.5 0 0 0 0-7H14m0-8h3.5a3 3 0 0 1 0 6H14',
 }
 function icon(k, size = 18, fill = false) {
@@ -126,6 +127,7 @@ const maps = [
   'activity',
   'seconds',
   'recent',
+  'radioSeconds',
 ]
 function loadProgress(raw) {
   const parsed = JSON.parse(raw || '{}')
@@ -514,6 +516,7 @@ function render() {
         '<p class="pad offlineNote">ভিডিও দেখতে ইন্টারনেট লাগবে। বাকি অনুশীলন অফলাইনে করা যাবে।</p>',
       ),
     )
+  radioMini()
   rememberSection(l, unit)
   if (hash === 'daily') $('#daily').scrollIntoView()
   else window.scrollTo(0, 0)
