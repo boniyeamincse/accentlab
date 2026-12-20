@@ -25,6 +25,7 @@ const paths = {
   video: 'M3 5h18v14H3ZM10 9l5 3-5 3Z',
   bulb: 'M9 18c0-5-4-4-4-9a7 7 0 0 1 14 0c0 5-4 4-4 9ZM10 22h4',
   target: 'M21 12a9 9 0 1 1-9-9m0 5a4 4 0 1 0 4 4m-4 0L22 2M17 7V3m0 4h4',
+  abc: 'M2 20 7 5l5 15M4 15h6M14 5v15h4.5a3.5 3.5 0 0 0 0-7H14m0-8h3.5a3 3 0 0 1 0 6H14',
 }
 function icon(k, size = 18, fill = false) {
   return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill || k === 'play' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[k]}"/></svg>`
@@ -237,7 +238,7 @@ function list() {
       completed = count(ids)
     html += `<section class="box ${open ? 'open' : ''}"><button class="module" data-module="${m}" aria-expanded="${!!open}" ${collection || search ? 'disabled' : ''}><span class="num">${completed === ids.length ? icon('check') : pad(m >= accentCount ? m - accentCount + 1 : m + 1)}</span><span class="grow"><strong>${title}</strong><small>${collection || search ? filtered.length + ' results' : ids.length + ' lessons · ' + completed + ' completed'}</small></span>${collection || search ? '' : '<span class="' + (open ? 'up' : '') + '">' + icon('down') + '</span>'}</button>${open ? filtered.map(row).join('') : ''}</section>`
   })
-  if (collection) html += englishSaved() + savedWords() + podcastSaved()
+  if (collection) html += englishSaved() + savedWords() + podcastSaved() + phonicsSaved()
   $('#list').innerHTML =
     html ||
     `<div class="box pad"><p>${search ? 'কোনো লেসন পাওয়া যায়নি।' : page === 'notes' ? 'লেসনে নোট লিখলে এখানে দেখতে পাবে।' : 'লেসনের পাশে বুকমার্ক আইকনে চাপলে এখানে জমা হবে।'}</p><a class="line green" href="${link(page === 'listening' ? listenResume() : resume())}">Go to lesson ${icon('arrow')}</a></div>`
@@ -478,10 +479,13 @@ function render() {
   if (['learn', 'settings', 'vocabulary'].includes(hash)) page = hash
   const episode = episodes.find(ep => podcastLink(ep) === '#' + hash)
   if (episode) page = 'podcasts'
+  const phonicsLessonNow = phonicsLessons.find((x) => phonicsLink(x) === '#' + hash)
+  if (phonicsLessonNow) page = 'phonics'
   if (custom) page = custom.id
   showNavigation()
   search = ''
   if (episode) podcastLesson(episode)
+  else if (phonicsLessonNow) phonicsLesson(phonicsLessonNow)
   else if (custom) custom.render(main)
   else if (page === 'home' || page === 'learn') dashboard(page === 'learn')
   else if (page === 'settings') preferences()

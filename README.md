@@ -66,6 +66,12 @@ node tests/smoke.cjs
 
 Set CHROMIUM_PATH to an existing Chromium executable to skip the browser download. BASE_URL overrides the test URL. The test uses an isolated browser context and a simulated microphone.
 
+## Phonics
+
+The Phonics card (first on the home page) has 7 levels and 60 lessons, from letter sounds to advanced spelling patterns, ending with a sound clinic for common Bangla-speaker errors. Each lesson has sound tiles, a Bangla mouth tip, blending, a listen-and-choose quiz, dictation, a sentence to record, a checklist and notes.
+
+Sound and keyword recordings come from Wikimedia Commons (CC BY-SA 3.0, CC0 and public domain); credits are listed in the app under Phonics → Audio credits and in phonics-audio.js. Run `node scripts/fetch-phonics-audio.mjs` to refetch them. Words without a recording use the browser voice. Test with `node tests/phonics.cjs`.
+
 ## Reading and Speaking
 
 Open #reading for the 100-story library grouped by topic. #stories resumes the reader. Open #speaking for 120 speaking tasks across six levels (24 English lesson tasks and 96 standalone prompts in speaking.js) with separate practice progress.

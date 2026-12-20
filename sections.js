@@ -2,6 +2,17 @@
 // A new route can supply its own render() and getProgress() functions.
 const sections = [
   {
+    id: 'phonics',
+    title: 'Phonics',
+    description: 'Learn letter sounds, from A to advanced spelling.',
+    icon: 'abc',
+    color: '#7a4fb0',
+    route: '#phonics',
+    enabled: true,
+    render: phonicsHome,
+    getProgress: phonicsProgress,
+  },
+  {
     id: 'english',
     title: 'English Course',
     description: 'Build everyday English from the basics.',

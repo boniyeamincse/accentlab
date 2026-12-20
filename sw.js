@@ -6,6 +6,9 @@ const files = [
   './style.css',
   './app.js',
   './podcast-data.js',
+  './phonics-audio.js',
+  './phonics-data.js',
+  './phonics.js',
   './podcasts.js',
   './sections.js',
   './dashboard.js',
@@ -28,6 +31,8 @@ const files = [
     'icon-512.png',
     'icon-mask.png',
   ].map((x) => './assets/' + x),
+  // build.mjs fills in the phonics clips.
+  /* phonics audio */
 ]
 self.addEventListener('install', (e) =>
   e.waitUntil(caches.open(cacheName).then((c) => c.addAll(files))),

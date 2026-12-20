@@ -80,6 +80,7 @@ function trackTime() {
       'english',
       'listening',
       'podcasts',
+      'phonics',
       '',
       'stories',
       'speaking',

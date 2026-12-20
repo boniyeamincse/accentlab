@@ -1624,3 +1624,143 @@ button:disabled {
     align-items: flex-start;
   }
 }
+
+/* Phonics */
+.phTiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+}
+.phTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f7f4fc;
+}
+.phTile b {
+  font-size: 40px;
+  line-height: 1;
+  color: #5b3a8c;
+}
+.phTile span {
+  font-size: 15px;
+  color: #5f6b68;
+}
+.phTile button {
+  width: 100%;
+  justify-content: center;
+}
+.phAbc {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 8px;
+}
+.phAbc button {
+  flex-direction: column;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+  padding: 8px 0;
+}
+.phAbc small {
+  font-size: 15px;
+  font-weight: 400;
+}
+.phHint {
+  font-size: 15px;
+}
+.phWords {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.phWord {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.phSay {
+  display: block;
+  gap: 0;
+  letter-spacing: 0.02em;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 22px;
+  color: inherit;
+  cursor: pointer;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.phWord .outline {
+  padding: 6px 10px;
+  font-size: 14px;
+}
+.seg {
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+.seg.focus {
+  color: #7a4fb0;
+  font-weight: 700;
+}
+.seg.lit {
+  background: #ffe08a;
+}
+.silent {
+  opacity: 0.4;
+}
+.phChoices,
+.phDictation,
+.phActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.phChoices button {
+  font-size: 18px;
+  min-width: 96px;
+  justify-content: center;
+}
+.phChoices .correct {
+  border-color: var(--green);
+  background: #e3f4ef;
+}
+.phChoices .wrong {
+  border-color: #c2412d;
+  background: #fbe9e6;
+}
+.phDictation input {
+  flex: 1 1 160px;
+  min-width: 0;
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid #dce5e4;
+  border-radius: 12px;
+}
+.phRow .grow {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.phCredits {
+  margin-top: 14px;
+}
+.phCredits summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.phCredits ul {
+  font-size: 13px;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
