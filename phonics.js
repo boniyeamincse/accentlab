@@ -26,13 +26,22 @@ function phonicsProgress() {
     label: current.t,
   }
 }
+let blendTimers = []
+function stopLessonAudio() {
+  blendTimers.forEach(clearTimeout)
+  blendTimers = []
+  main.querySelectorAll('.seg.lit').forEach(s => s.classList.remove('lit'))
+  window.speechSynthesis?.cancel()
+  phonicsAudioEl?.pause()
+  phonicsAudioEl = null
+}
 function phonicsSay(text) {
+  stopLessonAudio()
   const out = $('#phonicsStatus')
   const failed = () => {
     if (out) out.textContent = 'এই ডিভাইসে অডিও পাওয়া যায়নি। শব্দটি পড়ে বলো।'
   }
   if (!window.speechSynthesis) return failed()
-  speechSynthesis.cancel()
   const u = new SpeechSynthesisUtterance(text)
   u.lang = 'en-US'
   u.rate = state.rate || 0.88
@@ -44,11 +53,13 @@ function phonicsSay(text) {
 let phonicsAudioEl
 // Plays a recorded clip when we have one, otherwise speaks the fallback text.
 function phonicsPlay(clip, fallback) {
-  window.speechSynthesis?.cancel()
-  phonicsAudioEl?.pause()
+  stopLessonAudio()
   if (!phonicsClips.has(clip)) return fallback && phonicsSay(fallback)
   phonicsAudioEl = new Audio('/assets/phonics/' + clip + '.mp3')
-  phonicsAudioEl.play().catch(() => fallback && phonicsSay(fallback))
+  const current = phonicsAudioEl
+  current.play().catch(() => {
+    if (phonicsAudioEl === current && fallback) phonicsSay(fallback)
+  })
 }
 function phonicsRow(l) {
   const key = phonicsKey(l)
@@ -186,17 +197,18 @@ function phonicsLesson(l) {
   main.querySelectorAll('[data-blend]').forEach(
     (b) =>
       (b.onclick = () => {
+        stopLessonAudio()
         const segs = b.previousElementSibling.querySelectorAll('.seg')
         segs.forEach((s, i) => {
-          setTimeout(() => {
+          blendTimers.push(setTimeout(() => {
             segs.forEach((x) => x.classList.remove('lit'))
             s.classList.add('lit')
-          }, i * 450)
+          }, i * 450))
         })
-        setTimeout(() => {
+        blendTimers.push(setTimeout(() => {
           segs.forEach((x) => x.classList.remove('lit'))
           phonicsSay(phonicsSpoken(words[b.dataset.blend]))
-        }, segs.length * 450)
+        }, segs.length * 450))
       }),
   )
   $('#phSentence').onclick = () => phonicsSay(l.x)

@@ -1,8 +1,10 @@
 @font-face {
+  font-display: swap;
   font-family: Jakarta;
   src: url(assets/font.woff2);
 }
 @font-face {
+  font-display: swap;
   font-family: Hind;
   src: url(assets/bn.woff2);
 }
@@ -1272,6 +1274,8 @@ button:disabled {
   border-top: 1px solid var(--line);
   font-size: 12px;
 }
+.last span:first-child { flex: none }
+.last span:nth-child(2) { color: var(--gray); flex: 1 }
 .last span {
   overflow: hidden;
   white-space: nowrap;
@@ -1552,8 +1556,11 @@ button:disabled {
     margin: 12px 0 6px;
   }
   .last {
-    margin: 0 10px;
-    font-size: 11px;
+    margin: 0 12px;
+    gap: 4px;
+    flex-wrap: wrap;
+    padding: 9px 0;
+    font-size: 12px;
   }
   .wordSearch input {
     font-size: 16px;
@@ -1769,11 +1776,6 @@ button:disabled {
   gap: 10px;
   margin: 12px 0 6px;
 }
-.fileButton {
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-}
 .offlineNote {
   margin: 0;
   background: #fff6e0;
@@ -1849,7 +1851,7 @@ button:disabled {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 84px;
+  bottom: calc(78px + env(safe-area-inset-bottom));
   z-index: 30;
   display: flex;
   align-items: center;
@@ -1883,7 +1885,7 @@ button:disabled {
   height: 30px;
   flex: none;
 }
-@media (min-width: 881px) {
+@media (min-width: 841px) {
   #radioMini {
     bottom: 20px;
   }
@@ -1925,7 +1927,24 @@ button:disabled {
   padding: 14px;
   font-weight: 700;
 }
-.podTabs small, .podIdentity small { margin-top: 6px }
+.podTabs a {
+  display: block;
+  text-align: center;
+  font-size: 16px;
+}
+.podTabs small, .podIdentity small {
+  display: block;
+  margin-top: 4px;
+}
+.podTabs small { font-variant-numeric: tabular-nums }
+.podTabs a:hover, .podTags button:hover { border-color: var(--green) }
+.podNotice {
+  display: block;
+  max-width: 70ch;
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
 .podTabs [aria-current], .podTags [aria-pressed=true] {
   background: #086858;
   color: white;
@@ -1949,7 +1968,48 @@ button:disabled {
 @media(max-width:650px){
   .podCards { grid-template-columns: 1fr }
   .podTabs { gap: 4px }
-  .podTabs a { padding: 12px 1px; text-align:center; font-size: clamp(11px,3.2vw,14px) }
+  .podTabs a { padding: 12px 1px; font-size: clamp(11px,3.35vw,14px) }
   .podTabs small { font-size: 11px; line-height:1.6 }
   .podWelcome p { font-size: 14px }
+}
+
+
+/* Navigation and touch targets */
+:where(a, button, summary, input, select, textarea):focus-visible {
+  outline: 3px solid #14776a;
+  outline-offset: 3px;
+}
+.tileLink:focus-visible { outline-offset: -4px; border-radius: 16px }
+.lesson h1, .resumeStrip small, .podIdentity, .lessonWrap a { overflow-wrap: anywhere }
+#radioMini button { justify-content: center; width: 36px; height: 36px }
+body:has(#radioMini) main { padding-bottom: 100px }
+@media (max-width: 840px) {
+  body:has(#radioMini) main { padding-bottom: calc(155px + env(safe-area-inset-bottom)) }
+  html:has(#radioMini) { scroll-padding-bottom: calc(145px + env(safe-area-inset-bottom)) }
+  .controls a, .controls button, .wordTools button, button[data-mark] {
+    min-height: 40px;
+    min-width: 40px;
+    justify-content: center;
+  }
+  .podTags button { min-height: 40px }
+  .podTags { gap: 6px }
+  .podTabs { margin: 16px 0 20px }
+}
+@media (max-width: 640px) {
+  .last span:nth-child(2) { order: 1; flex-basis: 100%; font-weight: 500 }
+  .numbers { flex-wrap: wrap }
+  .welcome .eyebrow { max-width: 65%; line-height: 1.5 }
+  .welcome h1 { max-width: 65% }
+  .welcome .resumeStrip small { max-width: 100% }
+  .podCards .podCard { padding: 18px }
+  .podIdentity { font-size: 17px }
+  .podIdentity small, .podCard > small { font-size: 13px }
+  .podRow .teacher { font-size: 12px; line-height: 1.5 }
+  .podRow { align-items: flex-start }
+  .podRow > a { align-items: flex-start }
+  .podRow .circle { flex-shrink: 0 }
+  .podRow button[data-mark] { margin-top: -6px }
+}
+@media (max-width: 360px) {
+  .podTabs small { font-size: 10px }
 }

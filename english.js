@@ -330,6 +330,7 @@ const stages = [
         'We already covered that.',
         'That’s beside the point.',
         'প্রকল্প পিছিয়ে যাওয়া নিয়ে তিনটি কঠিন প্রশ্ন তৈরি করো। প্রতিটির সুনির্দিষ্ট উত্তর রেকর্ড করো।',
+        'What do you mean by scale? বলে বক্তা scale শব্দটি দিয়ে ঠিক কী বোঝানো হচ্ছে তা জানতে চান।',
         22,
       ],
       [

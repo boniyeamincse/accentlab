@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="bn">
   <meta charset="utf-8" />
+  <base href="/" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#087562" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -36,9 +37,9 @@
     অফলাইন • পাঠ ও অনুশীলন চালু আছে। ভিডিও দেখতে ইন্টারনেট লাগবে।
   </div>
   <main class="wrap"></main>
-  <dialog id="rec">
+  <dialog id="rec" aria-labelledby="recTitle">
     <button class="close" aria-label="Close" onclick="rec.close()">×</button>
-    <h2>Voice recorder</h2>
+    <h2 id="recTitle">Voice recorder</h2>
     <p id="recordPrompt" hidden></p>
     <p>
       নিজের উচ্চারণ রেকর্ড করে শুনে দেখো। অডিও এই ডিভাইসেই থাকবে। বন্ধ করার আগে

@@ -200,8 +200,8 @@ function dashboard(learn) {
     .filter((s) => s.total)
     .map((c) => ({
       ...c,
-      goal: c.id === 'vocabulary' ? 5 : 1,
-      n: today.filter((key) => key.split('/')[1] === c.id).length,
+      goal: c.id === 'radio' ? radioPlanMinutes : c.id === 'vocabulary' ? 5 : 1,
+      n: c.id === 'radio' ? radioMinutes() : today.filter((key) => key.split('/')[1] === c.id).length,
     }))
   const queue = units.filter(due)
   main.innerHTML = `
@@ -222,7 +222,7 @@ function dashboard(learn) {
      const pct = c.total ? Math.floor((c.done * 100) / c.total) : 0
      return `<article class="tile" style="--tone:${c.color}"><a class="tileLink" href="${c.route}"><div class="between"><span class="tileIcon">${icon(c.icon || 'book', 26)}</span><span class="tileArrow">${icon('arrow', 18)}</span></div><h3>${escapeText(c.title)}</h3><div class="teaser">${escapeText(c.description)}</div>
  ${c.total ? `<div class="between counts"><span>${c.done} / ${c.total} ${c.unit}</span><b>${pct}%</b></div><div class="track"><div style="width:${pct}%"></div></div>` : ''}</a>
- ${state.recent[c.id] || learn ? `<a class="last" href="${c.next}"><span>${state.recent[c.id] ? 'Last · ' + escapeText(state.recent[c.id]) : 'Start · ' + escapeText(c.label)}</span>${state.recent[c.id] ? 'Continue' : ''} ${icon('play', 14)}</a>` : ''}</article>`
+ ${state.recent[c.id] || learn ? `<a class="last" href="${c.next}"><span>${state.recent[c.id] ? 'Continue' : 'Start'}</span><span>${escapeText(c.label)}</span> ${icon('play', 14)}</a>` : ''}</article>`
    })
    .join('')}</div>
  <div class="dailyGrid" id="daily"><section class="box pad"><div class="between"><h3>Today’s plan</h3><small>${plan.filter((c) => c.n >= c.goal).length} / ${plan.length} goals</small></div>
@@ -244,7 +244,7 @@ function dashboard(learn) {
 }
 function preferences() {
   main.innerHTML = `<div class="reader"><h2>Settings</h2><form id="preferences" class="box pad"><label>Your name<input name="displayName" maxlength="28" placeholder="Optional"></label><label>Daily goal in minutes<input type="number" name="goal" min="1" max="720" required></label><label>Reading & dialogue speed<select name="speed"><option value=".7">Slow</option><option value=".88">Practice</option><option value="1">Normal</option></select></label><button class="primary">Save settings</button><small role="status"></small></form>
- <section class="box pad"><h3>Learning data</h3><p>প্রোগ্রেস, নোট আর পছন্দ এই ব্রাউজারে সেভ থাকে। শেখার পেজ সামনে খোলা থাকলে সময় গণনা হয়। প্রতিদিন অন্তত একটি কাজ শেষ করলে স্ট্রিক বাড়ে।</p><p>ব্রাউজারের ডেটা মুছলে বা নতুন ফোনে গেলে প্রোগ্রেস হারিয়ে যায়। মাঝে মাঝে Backup ফাইল সেভ করে রাখো, পরে Restore দিয়ে ফিরিয়ে আনো।</p><div class="flex backupActions"><button class="outline" id="exportData" type="button">Download backup</button><label class="outline fileButton">Restore backup<input type="file" id="importData" accept="application/json,.json" hidden></label></div><small id="backupStatus" role="status"></small></section>
+ <section class="box pad"><h3>Learning data</h3><p>প্রোগ্রেস, নোট আর পছন্দ এই ব্রাউজারে সেভ থাকে। শেখার পেজ সামনে খোলা থাকলে সময় গণনা হয়। প্রতিদিন অন্তত একটি কাজ শেষ করলে স্ট্রিক বাড়ে।</p><p>ব্রাউজারের ডেটা মুছলে বা নতুন ফোনে গেলে প্রোগ্রেস হারিয়ে যায়। মাঝে মাঝে Backup ফাইল সেভ করে রাখো, পরে Restore দিয়ে ফিরিয়ে আনো।</p><div class="flex backupActions"><button class="outline" id="exportData" type="button">Download backup</button><button type="button" class="outline" id="restoreData">Restore backup</button><input type="file" id="importData" accept="application/json,.json" hidden></div><small id="backupStatus" role="status"></small></section>
  <section class="box pad"><h3>Install AccentLab</h3><p>ব্রাউজারের মেনু থেকে Install app অথবা Safari থেকে Share → Add to Home Screen বেছে নাও।</p><button class="primary" id="install" ${promptInstall ? '' : 'hidden'}>Install app</button><p id="cacheInfo"></p></section>
  <section class="box pad author"><h3>About the author</h3><div class="authorCard"><img src="/assets/author.jpg" alt="Boni Yeamin" width="88" height="88" loading="lazy"><p><strong>Boni Yeamin</strong><br>Founder, Ariba Academy<br>Dhaka, Bangladesh<br><a href="mailto:boniyeamin.cse@gmail.com">boniyeamin.cse@gmail.com</a></p></div></section></div>`
   const form = $('#preferences')
@@ -274,17 +274,40 @@ function preferences() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
     $('#backupStatus').textContent = 'Backup ফাইল ডাউনলোড হয়েছে।'
   }
-  $('#importData').onchange = async (e) => {
-    const file = e.target.files[0]
+  const picker = $('#importData')
+  const status = $('#backupStatus')
+  $('#restoreData').onclick = () => picker.click()
+  picker.onchange = async () => {
+    const file = picker.files[0]
     if (!file) return
+    picker.value = ''
+    let restored
     try {
       const data = JSON.parse(await file.text())
-      if (!data || typeof data !== 'object' || Array.isArray(data) || !data.done)
-        throw new Error('not a backup')
-      localStorage.setItem(storageKey, JSON.stringify(loadProgress(JSON.stringify(data))))
+      if (!picker.isConnected) return
+      const isMap = value => value && typeof value === 'object' && !Array.isArray(value)
+      if (!isMap(data) || !isMap(data.done) || !isMap(data.notes) ||
+          maps.some(key => key in data && !isMap(data[key])) ||
+          Object.values(data.notes).some(note => typeof note !== 'string') ||
+          Object.values(data.done).some(value => typeof value !== 'boolean') ||
+          ('goal' in data && (!Number.isInteger(data.goal) || data.goal < 1 || data.goal > 720)))
+        throw new Error('Invalid backup')
+      restored = loadProgress(JSON.stringify(data))
+    } catch {
+      status.textContent = 'এটা সঠিক AccentLab backup ফাইল নয়। আগের তথ্য অপরিবর্তিত আছে।'
+      return
+    }
+    // A restore replaces the current device's progress and notes.
+    if ((state.name || state.goal || maps.some(key => Object.keys(state[key]).length)) &&
+        !window.confirm('Backup ফিরিয়ে আনলে এই ব্রাউজারের বর্তমান প্রোগ্রেস ও নোট বদলে যাবে। চালিয়ে যাবে?')) return
+    try {
+      const raw = JSON.stringify(restored)
+      localStorage.setItem(storageKey, raw)
+      state = restored
+      lastSaved = raw
       location.reload()
     } catch {
-      $('#backupStatus').textContent = 'এটা AccentLab-এর backup ফাইল নয়।'
+      status.textContent = 'তথ্য সেভ করা যায়নি। ব্রাউজারে খালি জায়গা ও সেভ করার অনুমতি দেখো।'
     }
   }
 }
@@ -380,6 +403,7 @@ function vocabulary() {
     offset = 0
     show()
   }
+  $('#words').addEventListener('savedchange', show)
   $('#words').onclick = (e) => {
     const button = e.target.closest('button')
     if (!button) return
@@ -387,8 +411,7 @@ function vocabulary() {
     if (key) {
       toggleWord(key)
       show()
-    } else if (button.dataset.mark && filter.value === 'saved')
-      queueMicrotask(show)
+    }
   }
   show()
 }

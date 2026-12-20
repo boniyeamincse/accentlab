@@ -86,12 +86,13 @@ const podcastTracks = podcastBands.flatMap(([category]) =>
 )
 const trackFor = (ep) => podcastTracks.find((t) => t.items.includes(ep))
 const firstOpen = (t) => t.items.find((e) => !podcastDone(e))
-function podcastProgress() {
-  const last = episodes.find((e) => e.id === state.podcastLast)
+function podcastProgress(category) {
+  const tracks = category ? podcastTracks.filter(t => t.category === category) : podcastTracks
+  const last = episodes.find(e => e.id === state.podcastLast && (!category || e.category === category))
   const current =
     (last && (!podcastDone(last) ? last : firstOpen(trackFor(last)))) ||
-    podcastTracks.map(firstOpen).find(Boolean) ||
-    episodes[0]
+    tracks.map(firstOpen).find(Boolean) ||
+    tracks[0].items[0]
   return {
     total: episodes.length,
     done: episodes.filter(podcastDone).length,
@@ -135,7 +136,7 @@ function podcastMatches(ep, q) {
     ep.bn,
     ep.tag,
     ep.cefr,
-    podcastGroups[ep.group][0],
+    ...podcastGroups[ep.group].slice(0, 3),
   ]
     .join(' ')
     .toLowerCase()
@@ -146,7 +147,6 @@ function speakerInfo(t) {
  <p>${t.bio}</p><small>${t.range} · American English · ${t.speed} গতি · গড়ে ${t.minutes} মিনিট</small>`
 }
 function podcastHome(band) {
-  const { done, total, next, label } = podcastProgress()
   const category = Array.isArray(band)
     ? band[0]
     : state.podcastBand ||
@@ -156,16 +156,20 @@ function podcastHome(band) {
   state.podcastBand = current[0]
   save()
   const tracks = podcastTracks.filter((t) => t.category === current[0])
+  const { done, total, next, label } = podcastProgress(current[0])
+  const items = tracks.flatMap(t => t.items)
+  const action = items.every(podcastDone) ? 'Review'
+    : items.some(e => podcastDone(e) || e.id === state.podcastLast) ? 'Continue' : 'Start'
   const tags = [...new Set(tracks.flatMap((t) => t.items.map((e) => e.tag)))]
   main.innerHTML = `<section class="welcome podWelcome"><div class="eyebrow">${done} / ${total} completed</div><h1>American Podcasts</h1>
- <a class="primary" href="${next}">${done === total ? 'Review' : done || state.podcastLast ? 'Continue' : 'Start'} ${icon('arrow')}</a><p>${escapeText(label)}</p></section>
+ <a class="primary" href="${next}">${action} · ${current[1]} ${icon('arrow')}</a><p>${escapeText(label)}</p></section>
  <div class="podTabs">${podcastBands
    .map(([id, name, level]) => {
      const list = episodes.filter((ep) => ep.category === id)
      return `<a href="#podcasts-${id}" ${id === current[0] ? 'aria-current="page"' : ''}>${name}<small>${level} · ${list.filter(podcastDone).length}/${list.length}</small></a>`
    })
    .join('')}</div>
- <h2>${current[3]}</h2><p>${current[4]}</p>${current[0] === 'advanced' ? '<small>স্তরগুলো আনুমানিক। সব অতিথির উচ্চারণ যাচাই করা হয়নি। অনুকরণের জন্য উপস্থাপকের কথার অংশ বেছে নাও।</small>' : ''}
+ <h2>${current[3]}</h2><p>${current[4]}</p>${current[0] === 'advanced' ? '<small class="podNotice">স্তরগুলো আনুমানিক। সব অতিথির উচ্চারণ যাচাই করা হয়নি। অনুকরণের জন্য উপস্থাপকের কথার অংশ বেছে নাও।</small>' : ''}
  <div class="podTags">${tags.map((tag) => `<button aria-pressed="false">${tag}</button>`).join('')}</div>
  <div class="podFilters"><input id="podQuery" type="search" aria-label="Search all levels" placeholder="সব স্তরে বক্তা, পর্ব বা শব্দ খোঁজো…"></div>
  <div id="podList"></div>`
@@ -206,7 +210,11 @@ function podcastHome(band) {
     $('#podQuery').value = ''
     update()
   }
-  $('#podQuery').oninput = update
+  $('#podQuery').oninput = () => {
+    tag = ''
+    for (const b of $('.podTags').children) b.setAttribute('aria-pressed', 'false')
+    update()
+  }
   update()
 }
 function podcastHostPage(t) {

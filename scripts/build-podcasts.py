@@ -5,9 +5,17 @@ import re
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
+topics = {
+    'Basic vocabulary', 'Daily conversation', 'Slow American English',
+    'Simple pronunciation', 'American expressions', 'Real-life conversations',
+    'Workplace English', 'Storytelling', 'Business & technology',
+    'Complex vocabulary', 'Native conversations', 'Interviews & debates',
+}
 groups, episodes, seen = [], [], set()
 with (root / 'podcasts.csv').open(encoding='utf-8-sig') as source:
     for row in csv.DictReader(source):
+        if row['Topic'] not in topics or row['Unit'] in topics:
+            raise ValueError(f"Check Unit and Topic in step {row['Step']}")
         video = row['YouTube'].removeprefix('https://www.youtube.com/watch?v=')
         if not re.fullmatch(r'[\w-]{11}', video) or video in seen:
             raise ValueError(row['YouTube'])

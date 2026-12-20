@@ -9,12 +9,13 @@ const radioStations = [
   ['cpr', 'CPR News', 'Denver, Colorado', 'America/Denver', 'Public radio news', 'https://stream1.cprnetwork.org/cpr1_lo', 'f484c318-7dd3-47f5-8bb8-10dda954fba0', 'https://www.cpr.org/', 'পরিষ্কার উচ্চারণের খবর, ধীর গতির সাক্ষাৎকার।'],
   ['laist', 'LAist 89.3', 'Los Angeles', 'America/Los_Angeles', 'Public radio news', 'https://laist.streamguys1.com/kpcc-mp3', 'eb5c3a35-9aca-4a7d-93f1-2ded620ec36b', 'https://laist.com/', 'ক্যালিফোর্নিয়ার খবর আর দৈনন্দিন জীবনের আলাপ।'],
   ['knpr', 'News 88.9 KNPR', 'Las Vegas', 'America/Los_Angeles', 'Public radio news', 'https://14103.live.streamtheworld.com/KNPRFM_SC', '0f51041c-4d85-4240-997a-5ce701d082d5', 'https://knpr.org/', 'নেভাডার খবর আর টক শো।'],
-  ['cspan', 'C-SPAN Radio', 'Washington, DC', 'America/New_York', 'Public affairs', 'https://playerservices.streamtheworld.com/api/livestream-redirect/CSPANRADIO.mp3', '771964e5-3e72-11e8-b74d-52543be04c81', 'https://www.c-span.org/radio/', 'সংসদ, বক্তৃতা আর সাক্ষাৎকার — সারাদিন আমেরিকান কথা।'],
+  ['cspan', 'C-SPAN Radio', 'Washington, DC', 'America/New_York', 'Public affairs', 'https://playerservices.streamtheworld.com/api/livestream-redirect/CSPANRADIO.mp3', '771964e5-3e72-11e8-b74d-52543be04c81', 'https://www.c-span.org/radio/', 'সংসদ, বক্তৃতা আর সাক্ষাৎকার — মার্কিন জনজীবনের আলোচনা।'],
   ['bloomberg', 'Bloomberg Radio', 'New York', 'America/New_York', 'Business news', 'https://tunein.cdnstream1.com/3521_96.mp3', 'bed6056a-86b8-4f7f-92b7-e11f3c72d5e7', 'https://www.bloomberg.com/audio', 'ব্যবসা, বাজার আর অর্থনীতির খবর — দ্রুত গতির আমেরিকান ইংরেজি।'],
 ].map(([id, name, city, tz, group, url, uuid, site, bn]) => ({ id, name, city, tz, group, url, uuid, site, bn }))
 // NPR member stations often carry BBC World Service (British English) overnight.
 const radioAllDay = new Set(['cspan', 'bloomberg'])
 const radioGoal = 10
+const radioPlanMinutes = 5
 let radioAudio = null,
   radioNow = null,
   radioStatus = '',
@@ -25,6 +26,14 @@ const radioClock = (s) =>
   new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: s.tz }).format(new Date())
 const radioNight = (s) => !radioAllDay.has(s.id) && radioHour(s) < 5
 const radioMinutes = () => Math.floor((Number(state.radioSeconds?.[dayKey()]) || 0) / 60)
+
+function radioSaved() {
+  const note = state.notes.radio
+  if (page !== 'notes' || !note?.trim() ||
+      !('fm radio ' + note).toLowerCase().includes(search)) return ''
+  return `<section class="box"><h3 class="pad">FM Radio</h3>
+    <div class="row"><a class="grow" href="#radio">${icon('radio')}<div class="savedNote grow">${escapeText(note)}</div>${icon('arrow')}</a></div></section>`
+}
 
 function radioProgress() {
   const last = radioStations.find((s) => s.id === state.radioLast) || radioStations[0]
@@ -47,15 +56,24 @@ function radioSetStatus(text) {
 function radioCount() {
   clearInterval(radioTick)
   radioTick = setInterval(() => {
-    if (!radioAudio || radioAudio.paused) return
+    if (!radioPlaying() || radioAudio.readyState < 2) return
     const d = dayKey()
+    const before = radioMinutes()
     state.radioSeconds ??= {}
     state.radioSeconds[d] = (Number(state.radioSeconds[d]) || 0) + 5
     // Study pages already count their own time; avoid counting twice.
-    if (['radio', 'home', 'learn', 'settings', 'notes', 'bookmarks'].includes(page))
+    if (document.hidden || ['radio', 'home', 'learn', 'settings', 'notes', 'bookmarks'].includes(page))
       state.seconds[d] = (Number(state.seconds[d]) || 0) + 5
-    if (radioMinutes() >= 5 && !state.activity[d + '/radio/listen']) logTask('radio', 'listen', true)
+    if (radioMinutes() >= radioPlanMinutes && !state.activity[d + '/radio/listen']) logTask('radio', 'listen', true)
     save()
+    if (before !== radioMinutes() && ['home', 'learn'].includes(page)) {
+      // Keep today's figures current without interrupting keyboard navigation.
+      const focus = main.contains(document.activeElement) ? document.activeElement : null
+      const links = [...main.querySelectorAll('a, button')]
+      const index = links.indexOf(focus)
+      dashboard(page === 'learn')
+      if (index !== -1) main.querySelectorAll('a, button')[index]?.focus({preventScroll: true})
+    }
     const m = $('#radioMinutes')
     if (m) m.textContent = radioMinutes() + ' / ' + radioGoal + ' min today'
   }, 5000)
@@ -72,48 +90,70 @@ async function radioFreshUrl(s) {
 async function radioPlay(id) {
   const s = radioStations.find((x) => x.id === id)
   if (!s) return
-  if (radioNow === s && radioAudio && !radioAudio.paused) return radioStop()
+  if (radioNow === s && radioAudio) return radioStop()
   if (!navigator.onLine) return radioSetStatus('রেডিও শুনতে ইন্টারনেট লাগবে।')
   radioStop(true)
-  window.speechSynthesis?.cancel()
+  stopLessonAudio()
   radioNow = s
   state.radioLast = s.id
   state.recent.radio = s.name
   save()
   radioSetStatus('Connecting to ' + s.name + '…')
   const start = async (url, retry) => {
-    radioAudio = new Audio(url)
-    radioAudio.preload = 'none'
-    radioAudio.onplaying = () => radioSetStatus('● Live · ' + s.name)
-    radioAudio.onwaiting = () => radioSetStatus('Buffering ' + s.name + '…')
-    radioAudio.onerror = async () => {
-      if (radioNow !== s) return
+    const audio = new Audio(url)
+    radioAudio = audio
+    audio.preload = 'none'
+    const active = () => radioAudio === audio && radioNow === s
+    const fail = (message) => {
+      if (!active()) return
+      radioStop()
+      radioSetStatus(message)
+    }
+    audio.onplaying = () => {
+      if (!active()) return
+      state.lastSection = 'radio'
+      save()
+      radioSetStatus('● Live · ' + s.name)
+      radioCount()
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: s.name + ' · Live',
+          artist: s.city + ' · AccentLab FM',
+          artwork: [{ src: '/assets/icon-512.png', sizes: '512x512', type: 'image/png' }],
+        })
+        for (const action of ['pause', 'stop']) {
+          try {
+            navigator.mediaSession.setActionHandler(action, () => radioStop())
+          } catch { /* Some mobile browsers only support pause. */ }
+        }
+      }
+    }
+    audio.onwaiting = () => {
+      if (!active()) return
+      clearInterval(radioTick)
+      radioSetStatus('Buffering ' + s.name + '…')
+    }
+    audio.onended = () => fail('সম্প্রচার শেষ হয়েছে। আবার শুনতে Listen চাপো।')
+    audio.onerror = async () => {
+      if (!active()) return
+      clearInterval(radioTick)
       const fresh = retry && (await radioFreshUrl(s))
+      // The user may have stopped or switched stations during the lookup.
+      if (!active()) return
       if (fresh && fresh !== url) return start(fresh, false)
-      radioSetStatus(s.name + ' এখন চালু করা যাচ্ছে না। অন্য স্টেশন চেষ্টা করো।')
-      radioAudio = null
+      fail(s.name + ' এখন চালু করা যাচ্ছে না। অন্য স্টেশন চেষ্টা করো।')
     }
     try {
-      await radioAudio.play()
+      await audio.play()
     } catch (e) {
-      if (e.name === 'NotAllowedError') radioSetStatus('Play বোতাম আবার চাপো।')
+      if (e.name === 'NotAllowedError') fail('Listen বোতাম আবার চাপো।')
     }
   }
   await start(s.url, true)
-  radioCount()
-  if ('mediaSession' in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: s.name + ' · Live',
-      artist: s.city + ' · AccentLab FM',
-      artwork: [{ src: '/assets/icon-512.png', sizes: '512x512', type: 'image/png' }],
-    })
-    navigator.mediaSession.setActionHandler('pause', () => radioStop())
-    navigator.mediaSession.setActionHandler('stop', () => radioStop())
-  }
 }
 function radioStop(quiet) {
   if (radioAudio) {
-    radioAudio.onerror = null
+    radioAudio.onerror = radioAudio.onplaying = radioAudio.onwaiting = radioAudio.onended = null
     radioAudio.pause()
     radioAudio.removeAttribute('src')
     radioAudio.load()
@@ -122,6 +162,7 @@ function radioStop(quiet) {
   clearInterval(radioTick)
   if (!quiet) {
     radioNow = null
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = null
     radioSetStatus('')
   }
 }
@@ -154,7 +195,7 @@ function radioHome() {
  <h1>FM Radio</h1><p>আমেরিকার আসল রেডিও, এখনই সরাসরি। খবর, টক শো আর সাক্ষাৎকার শুনে স্বাভাবিক গতির American accent-এ কান অভ্যস্ত করো।</p>
  <div class="numbers"><span>${icon('clock')} <b id="radioMinutes">${radioMinutes()} / ${radioGoal} min today</b></span></div>
  <p id="radioStatus" role="status">${escapeText(radioStatus)}</p></section>
- ${night ? `<section class="box pad tip"><h3 class="flex">${icon('bulb', 22)} এখন আমেরিকায় রাত</h3><p>রাতে অনেক NPR স্টেশন BBC World Service (British উচ্চারণ) বাজায়। এই সময়ে <b>C-SPAN Radio</b> বা <b>Bloomberg Radio</b> শোনো — এগুলো সারাদিন আমেরিকান। বাংলাদেশের সময় সন্ধ্যা ৭টা থেকে রাত ২টার মধ্যে আমেরিকায় দিন, তখন সব স্টেশনে আমেরিকান খবর চলে।</p></section>` : ''}
+ ${night ? `<section class="box pad tip"><h3 class="flex">${icon('bulb', 22)} এখন আমেরিকায় রাত</h3><p>রাতে অনেক NPR স্টেশন BBC World Service (British উচ্চারণ) বাজায়। এই সময়ে <b>C-SPAN Radio</b> বা <b>Bloomberg Radio</b> শোনো — লাইভ অনুষ্ঠানে অতিথি ও সময়ভেদে উচ্চারণ বদলাতে পারে।</p></section>` : ''}
  ${groups
    .map(
      (g) => `<section class="box radioGroup"><h3 class="pad">${g}</h3>${radioStations

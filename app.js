@@ -144,6 +144,12 @@ function loadProgress(raw) {
   for (const [key, note] of Object.entries(progress.notes)) {
     if (typeof note !== 'string') delete progress.notes[key]
   }
+  if (!Number.isInteger(progress.goal) || progress.goal < 1 || progress.goal > 720)
+    delete progress.goal
+  if (![0.7, 0.88, 1].includes(progress.rate)) delete progress.rate
+  if (!Number.isInteger(progress.story)) delete progress.story
+  if (typeof progress.name !== 'string') delete progress.name
+  else progress.name = progress.name.slice(0, 28)
   return progress
 }
 let state = loadProgress()
@@ -151,19 +157,31 @@ let lastSaved = null
 try {
   lastSaved = localStorage.getItem(storageKey)
   state = loadProgress(lastSaved)
-} catch {}
+} catch {
+  // Keep an unreadable original untouched until a valid backup is restored.
+  lastSaved = null
+  $('#status').textContent = 'আগের তথ্য পড়া যায়নি। Settings থেকে Backup ফিরিয়ে আনতে পারো।'
+}
 // Keep changes from other tabs for fields that this tab hasn't edited.
 function mergeProgress(raw) {
   if (raw === lastSaved || !raw) return
   const before = loadProgress(lastSaved),
     incoming = loadProgress(raw)
-  for (const key of Object.keys(incoming)) {
+  for (const key of new Set([...Object.keys(before), ...Object.keys(incoming)])) {
+    if (key === '__proto__') continue
     if (maps.includes(key)) {
-      for (const [id, value] of Object.entries(incoming[key])) {
-        if (JSON.stringify(state[key][id]) === JSON.stringify(before[key][id]))
-          state[key][id] = value
+      // A backup restored in another tab can also remove old entries.
+      const ids = new Set([...Object.keys(before[key]), ...Object.keys(incoming[key])])
+      for (const id of ids) {
+        if (id === '__proto__') continue
+        if (JSON.stringify(state[key][id]) !== JSON.stringify(before[key][id])) continue
+        if (Object.hasOwn(incoming[key], id)) state[key][id] = incoming[key][id]
+        else delete state[key][id]
       }
-    } else if (state[key] === before[key]) state[key] = incoming[key]
+    } else if (state[key] === before[key]) {
+      if (Object.hasOwn(incoming, key)) state[key] = incoming[key]
+      else delete state[key]
+    }
   }
   lastSaved = raw
 }
@@ -243,7 +261,7 @@ function list() {
       completed = count(ids)
     html += `<section class="box ${open ? 'open' : ''}"><button class="module" data-module="${m}" aria-expanded="${!!open}" ${collection || search ? 'disabled' : ''}><span class="num">${completed === ids.length ? icon('check') : pad(m >= accentCount ? m - accentCount + 1 : m + 1)}</span><span class="grow"><strong>${title}</strong><small>${collection || search ? filtered.length + ' results' : ids.length + ' lessons · ' + completed + ' completed'}</small></span>${collection || search ? '' : '<span class="' + (open ? 'up' : '') + '">' + icon('down') + '</span>'}</button>${open ? filtered.map(row).join('') : ''}</section>`
   })
-  if (collection) html += englishSaved() + savedWords() + podcastSaved() + phonicsSaved()
+  if (collection) html += englishSaved() + savedWords() + podcastSaved() + phonicsSaved() + radioSaved()
   $('#list').innerHTML =
     html ||
     `<div class="box pad"><p>${search ? 'কোনো লেসন পাওয়া যায়নি।' : page === 'notes' ? 'লেসনে নোট লিখলে এখানে দেখতে পাবে।' : 'লেসনের পাশে বুকমার্ক আইকনে চাপলে এখানে জমা হবে।'}</p><a class="line green" href="${link(page === 'listening' ? listenResume() : resume())}">Go to lesson ${icon('arrow')}</a></div>`
@@ -447,7 +465,11 @@ function speakingPractice(hash) {
 
 // Clean path routing: /english instead of /#english. Old /#x links still work.
 function route() {
-  return decodeURIComponent(location.pathname.slice(1)) || location.hash.slice(1)
+  try {
+    return decodeURIComponent(location.pathname.slice(1)) || location.hash.slice(1)
+  } catch {
+    return 'invalid-route'
+  }
 }
 function go(target, replace) {
   const r = String(target).replace(/^[#/]+/, '')
@@ -458,13 +480,13 @@ function go(target, replace) {
 }
 function cleanHash() {
   if (location.hash.length > 1)
-    history.replaceState(null, '', '/' + location.hash.slice(1))
+    history.replaceState(null, '', '/' + location.hash.slice(1).replace(/^[\\/]+/, ''))
 }
 
 function render() {
   trackTime()
   const hash = route(),
-    l = lessons[Number(hash.split('lesson-')[1]) - 1]
+    l = /^lesson-[1-9]\d*$/.test(hash) && lessons[Number(hash.slice(7)) - 1]
   const unit = units.find((u) => u.key === hash)
   const custom = sections.find(
     (s) => s.enabled !== false && s.route === '#' + hash && s.render,
@@ -475,10 +497,10 @@ function render() {
       ? ''
       : 'english'
   if (hash === 'reading') page = 'reading'
-  if (hash === 'speaking' || hash.startsWith('speak-')) page = 'speaking'
+  if (hash === 'speaking' || speakingTasks.some(u => hash === 'speak-' + u.key)) page = 'speaking'
   if (hash === 'listening' || l?.listening) page = 'listening'
-  if (hash === 'stories' || /^story-\d+$/.test(hash)) page = 'stories'
-  window.speechSynthesis?.cancel()
+  if (hash === 'stories' || (/^story-[1-9]\d*$/.test(hash) && stories[Number(hash.slice(6)) - 1])) page = 'stories'
+  stopLessonAudio()
   main.onchange = null
   if (!hash || hash === 'home' || hash === 'daily') page = 'home'
   if (['learn', 'settings', 'vocabulary'].includes(hash)) page = hash
@@ -516,13 +538,10 @@ function render() {
     expanded.add(lessons[page === 'listening' ? listenResume() : resume()].m)
     home()
   }
-  if (!navigator.onLine)
-    main.querySelectorAll('iframe').forEach((f) =>
-      f.insertAdjacentHTML(
-        'afterend',
-        '<p class="pad offlineNote">ভিডিও দেখতে ইন্টারনেট লাগবে। বাকি অনুশীলন অফলাইনে করা যাবে।</p>',
-      ),
-    )
+  syncVideoConnection()
+  const heading = $('main h1') || $('main h2')
+  document.title = page === 'home' ? 'AccentLab · Learn English'
+    : (heading?.textContent.trim() || 'Learn English') + ' · AccentLab'
   radioMini()
   rememberSection(l, unit)
   if (hash === 'daily') $('#daily').scrollIntoView()
@@ -547,7 +566,7 @@ document.onclick = (e) => {
   const b = e.target.closest('button')
   if (!b) return
   if (b.id === 'voice' || b.hasAttribute('data-voice')) {
-    window.speechSynthesis?.cancel()
+    stopLessonAudio()
     const task = $('#speakingTask') || $('#answerTask')
     $('#recordPrompt').textContent = task ? task.textContent : ''
     $('#recordPrompt').hidden = !task
@@ -568,6 +587,8 @@ document.onclick = (e) => {
     state.saved[i] = !state.saved[i]
     save()
     if (page === 'bookmarks') list()
+    else if (page === 'vocabulary' && $('.wordSearch select')?.value === 'saved')
+      $('#words').dispatchEvent(new Event('savedchange'))
     else b.outerHTML = mark(i)
   }
 }
@@ -874,14 +895,30 @@ function study(u) {
     go(review || !nextUnit ? 'english' : nextUnit.key)
   }
 }
+// Keep the current lesson and unsaved UI intact when connectivity changes.
+function syncVideoConnection() {
+  for (const frame of main.querySelectorAll('iframe')) {
+    if (!navigator.onLine && !frame.hidden) {
+      frame.hidden = true
+      frame.insertAdjacentHTML('afterend',
+        '<p class="pad offlineNote">ভিডিও দেখতে ইন্টারনেট লাগবে। বাকি অনুশীলন অফলাইনে করা যাবে।</p>')
+    } else if (navigator.onLine && frame.hidden) {
+      const note = frame.nextElementSibling
+      if (note?.classList.contains('offlineNote')) note.remove()
+      frame.hidden = false
+      frame.src = frame.src
+    }
+  }
+}
 function connectivity() {
+  syncVideoConnection()
   $('#offline').hidden = navigator.onLine
 }
 window.addEventListener('online', connectivity)
 window.addEventListener('offline', connectivity)
 connectivity()
 if ('serviceWorker' in navigator) {
-  const hadWorker = !!navigator.serviceWorker.controller
+  let hadWorker = !!navigator.serviceWorker.controller
   navigator.serviceWorker
     .register('./sw.js')
     .then((reg) => {
@@ -895,7 +932,11 @@ if ('serviceWorker' in navigator) {
         $('#cacheInfo').textContent = 'অফলাইন পাঠ চালু করা যায়নি।'
     })
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadWorker || $('#updateBar')) return
+    if (!hadWorker) {
+      hadWorker = true
+      return
+    }
+    if ($('#updateBar')) return
     const bar = document.createElement('div')
     bar.id = 'updateBar'
     bar.setAttribute('role', 'status')

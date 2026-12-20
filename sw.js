@@ -73,11 +73,11 @@ self.addEventListener('fetch', (e) => {
   )
 })
 async function partial(res, range) {
+  const [, a, b] = /^bytes=(\d*)-(\d*)$/i.exec(range) || []
+  if (!a && !b) return res
   const buf = await res.arrayBuffer()
-  const [, a, b] = /bytes=(\d*)-(\d*)/.exec(range) || []
-  let start = a ? Number(a) : buf.byteLength - Number(b || 0)
+  const start = a ? Number(a) : Math.max(0, buf.byteLength - Number(b || 0))
   let end = a && b ? Number(b) : buf.byteLength - 1
-  if (!a && !b) start = 0
   end = Math.min(end, buf.byteLength - 1)
   if (start > end || start < 0)
     return new Response(null, {

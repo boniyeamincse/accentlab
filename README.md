@@ -54,7 +54,7 @@ python3 -m http.server 39306 --bind 127.0.0.1 --directory dist
 
 Pages use clean paths such as /english and /podcasts; old /#english links redirect automatically. The Python server has no fallback, so open the root URL first and let the service worker handle direct paths. Vercel rewrites them to index.html.
 
-Open http://127.0.0.1:39306/ and wait for the offline-ready message in Install AccentLab. Run the build again after editing files. Close all open tabs and relaunch to pick up a new worker. The build recreates dist.
+Open http://127.0.0.1:39306/ and wait for the offline-ready message in Install AccentLab. Run the build again after editing files. Use the Update button when a new version is ready. The build recreates dist.
 
 ## Vercel
 
@@ -74,6 +74,7 @@ npx playwright install chromium
 node tests/smoke.cjs
 node tests/podcasts.cjs
 node tests/phonics.cjs
+node tests/audit.cjs
 node tests/app.cjs
 ```
 
@@ -81,7 +82,7 @@ Set CHROMIUM_PATH to an existing Chromium executable to skip the browser downloa
 
 ## Backup
 
-Progress lives in the browser. Settings → Download backup saves a JSON file; Restore backup loads it on any device. Unknown paths open the home page.
+Progress lives in the browser. Settings → Download backup saves a JSON file. Restore backup checks the file and asks before replacing existing progress. Unknown paths open the home page.
 
 ## Phonics
 
