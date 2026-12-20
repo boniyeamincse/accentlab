@@ -244,7 +244,7 @@ function dashboard(learn) {
 }
 function preferences() {
   main.innerHTML = `<div class="reader"><h2>Settings</h2><form id="preferences" class="box pad"><label>Your name<input name="displayName" maxlength="28" placeholder="Optional"></label><label>Daily goal in minutes<input type="number" name="goal" min="1" max="720" required></label><label>Reading & dialogue speed<select name="speed"><option value=".7">Slow</option><option value=".88">Practice</option><option value="1">Normal</option></select></label><button class="primary">Save settings</button><small role="status"></small></form>
- <section class="box pad"><h3>Learning data</h3><p>প্রোগ্রেস, নোট আর পছন্দ এই ব্রাউজারে সেভ থাকে। শেখার পেজ সামনে খোলা থাকলে সময় গণনা হয়। প্রতিদিন অন্তত একটি কাজ শেষ করলে স্ট্রিক বাড়ে।</p></section>
+ <section class="box pad"><h3>Learning data</h3><p>প্রোগ্রেস, নোট আর পছন্দ এই ব্রাউজারে সেভ থাকে। শেখার পেজ সামনে খোলা থাকলে সময় গণনা হয়। প্রতিদিন অন্তত একটি কাজ শেষ করলে স্ট্রিক বাড়ে।</p><p>ব্রাউজারের ডেটা মুছলে বা নতুন ফোনে গেলে প্রোগ্রেস হারিয়ে যায়। মাঝে মাঝে Backup ফাইল সেভ করে রাখো, পরে Restore দিয়ে ফিরিয়ে আনো।</p><div class="flex backupActions"><button class="outline" id="exportData" type="button">Download backup</button><label class="outline fileButton">Restore backup<input type="file" id="importData" accept="application/json,.json" hidden></label></div><small id="backupStatus" role="status"></small></section>
  <section class="box pad"><h3>Install AccentLab</h3><p>ব্রাউজারের মেনু থেকে Install app অথবা Safari থেকে Share → Add to Home Screen বেছে নাও।</p><button class="primary" id="install" ${promptInstall ? '' : 'hidden'}>Install app</button><p id="cacheInfo"></p></section>
  <section class="box pad author"><h3>About the author</h3><div class="authorCard"><img src="/assets/author.jpg" alt="Boni Yeamin" width="88" height="88" loading="lazy"><p><strong>Boni Yeamin</strong><br>Founder, Ariba Academy<br>Dhaka, Bangladesh<br><a href="mailto:boniyeamin.cse@gmail.com">boniyeamin.cse@gmail.com</a></p></div></section></div>`
   const form = $('#preferences')
@@ -262,6 +262,31 @@ function preferences() {
       $('#status').textContent || 'Settings saved'
   }
   installControls()
+  $('#exportData').onclick = () => {
+    save()
+    const blob = new Blob([JSON.stringify(state, null, 1)], {
+      type: 'application/json',
+    })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = 'accentlab-backup-' + dayKey() + '.json'
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+    $('#backupStatus').textContent = 'Backup ফাইল ডাউনলোড হয়েছে।'
+  }
+  $('#importData').onchange = async (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    try {
+      const data = JSON.parse(await file.text())
+      if (!data || typeof data !== 'object' || Array.isArray(data) || !data.done)
+        throw new Error('not a backup')
+      localStorage.setItem(storageKey, JSON.stringify(loadProgress(JSON.stringify(data))))
+      location.reload()
+    } catch {
+      $('#backupStatus').textContent = 'এটা AccentLab-এর backup ফাইল নয়।'
+    }
+  }
 }
 function wordCard(w) {
   return `<section class="box pad wordCard" id="${w.key}">

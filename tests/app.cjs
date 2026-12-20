@@ -1,0 +1,71 @@
+const { chromium } = require('playwright')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+;(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  })
+  try {
+    const context = await browser.newContext({ acceptDownloads: true })
+    const p = await context.newPage()
+    const errors = []
+    p.on('pageerror', (e) => errors.push(e.message))
+    p.setDefaultTimeout(5000)
+    const base = process.env.BASE_URL || 'http://127.0.0.1:39306'
+    await p.goto(base)
+    await p.waitForFunction(() => navigator.serviceWorker.controller)
+    // Unknown paths fall back to home.
+    await p.evaluate(() => go('no-such-page'))
+    await p.waitForSelector('.tiles')
+    assert.equal(new URL(p.url()).pathname, '/')
+    // Cached audio answers byte-range requests (Safari) with 206.
+    assert.deepEqual(
+      await p.evaluate(async () => {
+        const r = await fetch('/assets/phonics/s.mp3', {
+          headers: { Range: 'bytes=0-99' },
+        })
+        return [r.status, (await r.arrayBuffer()).byteLength]
+      }),
+      [206, 100],
+    )
+    // Backup download and restore.
+    await p.evaluate(() => {
+      state.done['ph-satp'] = true
+      state.notes['ph-satp'] = 'backup note'
+      save()
+    })
+    await p.click('nav a[href="#settings"]')
+    const [download] = await Promise.all([
+      p.waitForEvent('download'),
+      p.click('#exportData'),
+    ])
+    const file = '/tmp/accentlab-backup-test.json'
+    await download.saveAs(file)
+    assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).notes['ph-satp'], 'backup note')
+    await p.evaluate(() => {
+      localStorage.clear()
+      location.reload()
+    })
+    await p.waitForSelector('#exportData')
+    assert.equal(await p.evaluate(() => state.notes['ph-satp']), undefined)
+    fs.writeFileSync('/tmp/not-backup.json', '[1,2]')
+    await p.setInputFiles('#importData', '/tmp/not-backup.json')
+    await p.waitForFunction(() => /backup/.test($('#backupStatus').textContent))
+    await Promise.all([p.waitForEvent('load'), p.setInputFiles('#importData', file)])
+    assert.deepEqual(
+      await p.evaluate(() => [state.notes['ph-satp'], phonicsProgress().done]),
+      ['backup note', 1],
+    )
+    // Offline: video pages explain that YouTube needs a connection.
+    await context.setOffline(true)
+    await p.evaluate(() => go(podcastLink(episodes[0])))
+    await p.waitForSelector('.offlineNote')
+    assert.deepEqual(errors, [])
+    console.log('Passed unknown route, audio byte ranges, backup restore, offline video note')
+  } finally {
+    await browser.close()
+  }
+})().catch((e) => {
+  console.error(e)
+  process.exitCode = 1
+})

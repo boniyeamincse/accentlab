@@ -1764,3 +1764,18 @@ button:disabled {
   padding-left: 18px;
   overflow-wrap: anywhere;
 }
+.backupActions {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 6px;
+}
+.fileButton {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.offlineNote {
+  margin: 0;
+  background: #fff6e0;
+  font-size: 15px;
+}

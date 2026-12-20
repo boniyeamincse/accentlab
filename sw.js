@@ -55,7 +55,33 @@ self.addEventListener('fetch', (e) => {
       const cache = await caches.open(cacheName)
       if (r.mode === 'navigate')
         return (await cache.match('./index.html')) || fetch(r)
-      return (await cache.match(r, { ignoreSearch: true })) || fetch(r)
+      const cached = await cache.match(r, { ignoreSearch: true })
+      const range = r.headers.get('range')
+      // Safari asks for audio in byte ranges and rejects a full 200 reply.
+      if (cached && range) return partial(cached, range)
+      return cached || fetch(r)
     })(),
   )
 })
+async function partial(res, range) {
+  const buf = await res.arrayBuffer()
+  const [, a, b] = /bytes=(\d*)-(\d*)/.exec(range) || []
+  let start = a ? Number(a) : buf.byteLength - Number(b || 0)
+  let end = a && b ? Number(b) : buf.byteLength - 1
+  if (!a && !b) start = 0
+  end = Math.min(end, buf.byteLength - 1)
+  if (start > end || start < 0)
+    return new Response(null, {
+      status: 416,
+      headers: { 'Content-Range': 'bytes */' + buf.byteLength },
+    })
+  return new Response(buf.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': res.headers.get('Content-Type') || 'audio/mpeg',
+      'Content-Range': `bytes ${start}-${end}/${buf.byteLength}`,
+      'Content-Length': String(end - start + 1),
+      'Accept-Ranges': 'bytes',
+    },
+  })
+}

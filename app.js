@@ -482,6 +482,11 @@ function render() {
   const phonicsLessonNow = phonicsLessons.find((x) => phonicsLink(x) === '#' + hash)
   if (phonicsLessonNow) page = 'phonics'
   if (custom) page = custom.id
+  // Unknown or mistyped paths go home instead of silently opening the course.
+  if (page === 'english' && hash !== 'english' && !unit) {
+    history.replaceState(null, '', '/')
+    page = 'home'
+  }
   showNavigation()
   search = ''
   if (episode) podcastLesson(episode)
@@ -502,6 +507,13 @@ function render() {
     expanded.add(lessons[page === 'listening' ? listenResume() : resume()].m)
     home()
   }
+  if (!navigator.onLine)
+    main.querySelectorAll('iframe').forEach((f) =>
+      f.insertAdjacentHTML(
+        'afterend',
+        '<p class="pad offlineNote">ভিডিও দেখতে ইন্টারনেট লাগবে। বাকি অনুশীলন অফলাইনে করা যাবে।</p>',
+      ),
+    )
   rememberSection(l, unit)
   if (hash === 'daily') $('#daily').scrollIntoView()
   else window.scrollTo(0, 0)

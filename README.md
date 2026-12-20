@@ -62,9 +62,16 @@ With the local preview running, use Node and Playwright in a development environ
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node tests/smoke.cjs
+node tests/podcasts.cjs
+node tests/phonics.cjs
+node tests/app.cjs
 ```
 
 Set CHROMIUM_PATH to an existing Chromium executable to skip the browser download. BASE_URL overrides the test URL. The test uses an isolated browser context and a simulated microphone.
+
+## Backup
+
+Progress lives in the browser. Settings → Download backup saves a JSON file; Restore backup loads it on any device. Unknown paths open the home page.
 
 ## Phonics
 
