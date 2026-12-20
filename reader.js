@@ -57,11 +57,13 @@ function readStory(hash) {
   $('#choose').onchange = (e) => (location.hash = 'story-' + e.target.value)
   $('#read').onclick = () => {
     state.read[active] = !state.read[active]
+    logTask('reading',active,state.read[active])
     window.speechSynthesis?.cancel()
     readStory(location.hash.slice(1))
   }
   $('#advance').onclick = () => {
     state.read[active] = true
+    logTask('reading',active,true)
     save()
     const firstUnread = stories.findIndex((_, i) => !state.read[i + 1])
     location.hash =
@@ -99,7 +101,7 @@ function readStory(hash) {
           key === 'story' ? text : terms[key][0] + '. ' + terms[key][2],
         )
         voice.lang = 'en-US'
-        voice.rate = 0.88
+        voice.rate = state.rate || 0.88
         playing = b
         b.textContent = 'Stop'
         voice.onend = () => {

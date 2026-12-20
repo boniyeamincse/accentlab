@@ -11,6 +11,8 @@ const files = [
   'index.html',
   'style.css',
   'app.js',
+  'sections.js',
+  'dashboard.js',
   'mentors.js',
   'listening.js',
   'stories.js',

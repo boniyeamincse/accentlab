@@ -12,6 +12,9 @@ AI-কে দেওয়ার প্রথম নির্দেশ
 
 ## ২। বর্তমান অবস্থা
 
+- চালু • #home ও #learn-এর কার্ড sections.js থেকে তৈরি হয়। dashboard.js-এ নেভিগেশন, চলতি পাঠ, দৈনিক লক্ষ্য, সাপ্তাহিক হিসাব, Settings ও Vocabulary আছে। নতুন কার্ডের নমুনা README.md-তে।
+- চালু • #vocabulary পেজে গল্পের ৩০০টি এন্ট্রি, বাংলা ও ইংরেজি সার্চ, ফিল্টার এবং বুকমার্ক আছে। শব্দের key গল্প ও শব্দের ক্রমভিত্তিক। migration-এ known, recent, lastSection, lastWord, activity, seconds, goal, rate ও name সংরক্ষণ করো। দৈনিক প্ল্যান আপাতত নির্দিষ্ট কাজের তালিকা। P04-এ অভিযোজিত সময় বণ্টন বাকি।
+
 - চালু • Listening-এ ১০টি মডিউল ও ১০০টি নতুন ভিডিও। ২০টি VOA সংলাপ, ২০টি Jennifer-এর পাঠ, ১০টি শোনার অনুশীলন ও ৫০টি American English Podcast পর্ব। listening.csv শুধু নতুন পথের জন্য। videos.csv-তে দুই পথ মিলিয়ে ২৪০টি ভিডিও। 
 - listening.js-এ স্থির ক্রম ধরে রাখো। listenOrder ও state.listenLast আলাদা। ডেটা স্থানান্তরে ২৩৯ থেকে ৩৩৮ পর্যন্ত Listening key, notes ও checks রেখো। #lesson-240 প্রথম ভিডিও।
 

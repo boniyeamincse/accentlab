@@ -8,6 +8,22 @@ Open #stories to resume or #story-1 to start the 100 short stories. Tap a highli
 
  No database, secrets or paid service is needed. Notes and progress stay in the current browser and origin. Download any recording before closing the recorder.
 
+## Dashboard
+
+The root and #home open the dashboard. #learn lists all enabled sections. On mobile, open Saved to switch between bookmarks and notes. #vocabulary has 300 entries from stories.js, searchable in English or Bengali. #settings changes the optional name, daily goal (30 minutes by default) and synthesized speech speed. Time counts visible learning pages, including time spent reading without interaction. One completed activity per local calendar day maintains the streak. These statistics start with this release.
+
+### Add a section
+
+Edit sections.js to reorder cards, hide one with `enabled: false`, or add an object like the one below. Use a unique id and hash route. A render function is needed only when a page does not already exist. getProgress is optional and returns the current counts, unit name, resume URL and next task label. Add new offline files to build.mjs and sw.js.
+
+```js
+{
+  id: 'grammar', title: 'Grammar', icon: 'book', color: '#087562',
+  description: 'Practice grammar in context.', route: '#grammar', enabled: true,
+  render(main) { main.textContent = 'Grammar practice' }
+}
+```
+
 ## Listening path
 
 Open #listening or start at #lesson-240. Use the module selector to skip to a topic. The new lessons use separate progress from Accent and share notes and bookmarks. See listening.csv for the 100 new links in order. The spoken example in each lesson is a practice prompt, not a transcript. Local exercises remain available offline but video playback requires a connection.

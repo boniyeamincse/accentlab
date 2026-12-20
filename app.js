@@ -1,5 +1,16 @@
 const $ = (s) => document.querySelector(s)
 const paths = {
+  home: 'M3 10l9-8 9 8v11h-6v-8H9v8H3Z',
+  cap: 'M2 9l10-5 10 5-10 5ZM6 12v5q6 5 12 0v-5m4-3v8',
+  headphones:
+    'M3 16v-4a9 9 0 1 1 18 0v4M3 13h4v8H5q-2 0-2-2ZM21 13h-4v8h2q2 0 2-2Z',
+  wave: 'M3 10v4m4-9v14m5-17v20m5-15v10m4-7v4',
+  cards: 'M4 16 2 5l12-2 1 3M8 7l14 2-2 13-14-2ZM11 12l7 1m-7 3 4 .5',
+  settings:
+    'M3 6h7m4 0h7M3 18h3m4 0h11M3 12h12m4 0h2M14 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM19 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM10 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
+  flame: 'M13 2q1 6-5 10l-1-5Q-2 21 12 22q11-1 8-12l-3 3q1-6-4-11Z',
+  clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2',
+
   book: 'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
   bookmark: 'M6 21V4q0-1 1-1h10q1 0 1 1v17l-6-4Z',
   note: 'M13 4H5q-2 0-2 2v13q0 2 2 2h13q2 0 2-2v-8M9 15l1-4L19 2l3 3-9 9Z',
@@ -100,13 +111,62 @@ const listenResume = () =>
     : (listenOrder.find((i) => !state.done[i]) ?? listenOrder[0])
 const main = $('main'),
   pad = (n) => String(n).padStart(2, '0')
-let state = { done: {}, notes: {}, saved: {}, checks: {} }
+const storageKey = 'accentLab1'
+const maps = [
+  'done',
+  'notes',
+  'saved',
+  'checks',
+  'review',
+  'read',
+  'spoken',
+  'known',
+  'activity',
+  'seconds',
+  'recent',
+]
+function loadProgress(raw) {
+  const parsed = JSON.parse(raw || '{}')
+  const progress =
+    parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
+  for (const key of maps) {
+    const value = progress[key]
+    if (!value || typeof value !== 'object' || Array.isArray(value))
+      progress[key] = {}
+  }
+  for (const [key, note] of Object.entries(progress.notes)) {
+    if (typeof note !== 'string') delete progress.notes[key]
+  }
+  return progress
+}
+let state = loadProgress()
+let lastSaved = null
 try {
-  Object.assign(state, JSON.parse(localStorage.getItem('accentLab1')))
+  lastSaved = localStorage.getItem(storageKey)
+  state = loadProgress(lastSaved)
 } catch {}
+// Keep changes from other tabs for fields that this tab hasn't edited.
+function mergeProgress(raw) {
+  if (raw === lastSaved || !raw) return
+  const before = loadProgress(lastSaved),
+    incoming = loadProgress(raw)
+  for (const key of Object.keys(incoming)) {
+    if (maps.includes(key)) {
+      for (const [id, value] of Object.entries(incoming[key])) {
+        if (JSON.stringify(state[key][id]) === JSON.stringify(before[key][id]))
+          state[key][id] = value
+      }
+    } else if (state[key] === before[key]) state[key] = incoming[key]
+  }
+  lastSaved = raw
+}
 function save() {
   try {
-    localStorage.setItem('accentLab1', JSON.stringify(state))
+    mergeProgress(localStorage.getItem(storageKey))
+    const raw = JSON.stringify(state)
+    if (raw !== lastSaved) localStorage.setItem(storageKey, raw)
+    lastSaved = raw
+    $('#status').textContent = ''
   } catch {
     $('#status').textContent = 'এই ব্রাউজারে পরিবর্তন সেভ করা যাচ্ছে না।'
   }
@@ -119,19 +179,17 @@ function escapeText(t) {
 const count = (ids) => ids.filter((i) => state.done[i]).length
 const next = () => order.find((i) => !state.done[i]) ?? -1
 const resume = () =>
-  state.last != null && lessons[state.last] && !state.done[state.last]
+  order.includes(state.last) && !state.done[state.last]
     ? state.last
     : Math.max(0, next())
 const link = (i) => '#lesson-' + (i + 1)
 const nav = [
-  ['english', 'book', 'English'],
-  ['', 'layers', 'Accent'],
-  ['listening', 'video', 'Listening'],
-  ['reading', 'book', 'Reading'],
-  ['speaking', 'mic', 'Speaking'],
-  ['stories', 'book', 'Stories'],
-  ['bookmarks', 'bookmark', 'Bookmarks'],
-  ['notes', 'note', 'Notes'],
+  ['home', 'home', 'Home', 'Home'],
+  ['learn', 'layers', 'My Learning', 'Learn'],
+  ['speaking', 'mic', 'Practice', 'Practice'],
+  ['bookmarks', 'bookmark', 'Bookmarks', 'Saved'],
+  ['notes', 'note', 'Notes', 'Notes'],
+  ['settings', 'settings', 'Settings', 'Settings'],
 ]
 let expanded = new Set([lessons[resume()].m]),
   page = '',
@@ -178,7 +236,7 @@ function list() {
       completed = count(ids)
     html += `<section class="box ${open ? 'open' : ''}"><button class="module" data-module="${m}" aria-expanded="${!!open}" ${collection || search ? 'disabled' : ''}><span class="num">${completed === ids.length ? icon('check') : pad(m >= accentCount ? m - accentCount + 1 : m + 1)}</span><span class="grow"><strong>${title}</strong><small>${collection || search ? filtered.length + ' results' : ids.length + ' lessons · ' + completed + ' completed'}</small></span>${collection || search ? '' : '<span class="' + (open ? 'up' : '') + '">' + icon('down') + '</span>'}</button>${open ? filtered.map(row).join('') : ''}</section>`
   })
-  if (collection) html += englishSaved()
+  if (collection) html += englishSaved() + savedWords()
   $('#list').innerHTML =
     html ||
     `<div class="box pad"><p>${search ? 'কোনো লেসন পাওয়া যায়নি।' : page === 'notes' ? 'লেসনে নোট লিখলে এখানে দেখতে পাবে।' : 'লেসনের পাশে বুকমার্ক আইকনে চাপলে এখানে জমা হবে।'}</p><a class="line green" href="${link(page === 'listening' ? listenResume() : resume())}">Go to lesson ${icon('arrow')}</a></div>`
@@ -191,7 +249,7 @@ function home() {
     : groups.slice(0, accentCount)
   const total = path.length,
     n = count(path),
-    pct = Math.round((n * 100) / total)
+    pct = Math.floor((n * 100) / total)
   main.innerHTML = `${
     listening
       ? `<section class="hero"><span class="badge"><i class="flag"></i> American English</span><h1>Listening roadmap</h1><p>ছোট সংলাপ থেকে গল্প ও পডকাস্ট। প্রথমবার শোনো, দ্বিতীয়বার নিজের ভাষায় বলো।</p>
@@ -204,9 +262,10 @@ function home() {
  <a class="primary" href="${link(resume())}">${n === total ? 'Review course' : n || state.last != null ? 'Continue learning' : 'Start learning'} ${icon('arrow')}</a></section>`
   }
  ${listening ? `<div class="jump"><label for="jumpModule">Jump to</label><select id="jumpModule"><option disabled selected>Choose a module</option>${pathGroups.map((g, j) => `<option value="${j + accentCount}" >${pad(j + 1)} · ${g.title}</option>`).join('')}</select></div>` : page ? '' : '<a class="outline listenLink" href="#listening">Listening · 100 videos, stories & podcasts ' + icon('arrow') + '</a>'}
- <div class="grid home"><div><div class="between heading"><h2>${page ? nav.find((a) => a[0] === page)[2] : 'Learning path'}</h2><label class="search">${icon('search', 17)}<input type="search" placeholder="Search" aria-label="Search lessons"></label></div><div id="list"></div></div>
+ <div class="grid home"><div><div class="between heading"><h2>${listening ? 'Listening' : page ? nav.find((a) => a[0] === page)[2] : 'Learning path'}</h2><label class="search">${icon('search', 17)}<input type="search" placeholder="Search" aria-label="Search lessons"></label></div><div id="list"></div></div>
  <aside><div class="box pad progress"><h3>${listening ? 'Listening' : 'Accent'} progress</h3><div class="flex stats"><div class="ring" style="--amount:${pct}%"><strong>${pct}%</strong></div><div><b>${n}</b> <small>/ ${total}</small><br><small>Lessons completed</small></div></div><div class="between line"><small>Modules completed</small><strong>${pathGroups.filter((g) => count(g.ids) === g.ids.length).length} / ${pathGroups.length}</strong></div></div>
  <div class="box pad tip"><h3 class="flex">${icon('bulb', 22)} Practice tip</h3><p>ভিডিও থেকে ১০ সেকেন্ডের একটা অংশ বেছে নাও। তিনবার শুনে একই ছন্দে বলো। নিজের রেকর্ডিং শুনে পার্থক্য খুঁজে দেখো।</p><button class="line green" data-voice>Try voice recorder ${icon('arrow', 16)}</button></div></aside></div>`
+  if (page === 'bookmarks' || page === 'notes') savedTabs()
   const input = $('input')
   if (listening)
     $('#jumpModule').onchange = (e) => {
@@ -239,8 +298,10 @@ function detail(l) {
     original,
     practice,
   } = l
-  if (l.listening) state.listenLast = i
-  else state.last = i
+  if (!state.done[i]) {
+    if (l.listening) state.listenLast = i
+    else state.last = i
+  }
   save()
   const last = groups[m].ids.at(-1) === i
   const path = l.listening ? listenOrder : order,
@@ -299,6 +360,7 @@ function detail(l) {
   }
   $('#complete').onclick = () => {
     state.done[i] = !state.done[i]
+    logTask(l.listening ? 'listening' : 'accent', i, state.done[i])
     save()
     if (!state.done[i]) detail(l)
     else if (following != null) location.hash = link(following)
@@ -308,7 +370,8 @@ function detail(l) {
 function readingLibrary() {
   const read = state.read || {}
   const completed = stories.filter((_, i) => read[i + 1]).length
-  const current = state.story || 1
+  const current =
+    Number.isInteger(state.story) && stories[state.story - 1] ? state.story : 1
   const firstUnread = stories.findIndex((_, i) => !read[i + 1]) + 1
   const start = read[current] ? firstUnread || 1 : current
   main.innerHTML = `<div class="reader">
@@ -333,7 +396,6 @@ function readingLibrary() {
 }
 
 function speakingPractice(hash) {
-  state.spoken ??= {}
   const unit =
     units.find((u) => 'speak-' + u.key === hash) ||
     units.find((u) => u.key === state.speaking && !state.spoken[u.key]) ||
@@ -371,14 +433,19 @@ function speakingPractice(hash) {
   $('#prompt').onchange = (e) => (location.hash = 'speak-' + e.target.value)
   $('#spoken').onclick = () => {
     state.spoken[unit.key] = !state.spoken[unit.key]
+    logTask('speaking', unit.key, state.spoken[unit.key])
     speakingPractice('speak-' + unit.key)
   }
 }
 
 function render() {
+  trackTime()
   const hash = location.hash.slice(1),
     l = lessons[Number(hash.split('lesson-')[1]) - 1]
   const unit = units.find((u) => u.key === hash)
+  const custom = sections.find(
+    (s) => s.enabled !== false && s.route === '#' + hash && s.render,
+  )
   page = ['notes', 'bookmarks'].includes(hash)
     ? hash
     : l || hash === 'accent'
@@ -390,14 +457,16 @@ function render() {
   if (hash === 'stories' || /^story-\d+$/.test(hash)) page = 'stories'
   window.speechSynthesis?.cancel()
   main.onchange = null
-  $('nav').innerHTML = nav
-    .map(
-      ([key, k, name]) =>
-        `<a class="${page === key ? 'active' : ''}" href="#${key || 'accent'}">${icon(k)} ${name}</a>`,
-    )
-    .join('')
+  if (!hash || hash === 'home' || hash === 'daily') page = 'home'
+  if (['learn', 'settings', 'vocabulary'].includes(hash)) page = hash
+  if (custom) page = custom.id
+  showNavigation()
   search = ''
-  if (page === 'reading') readingLibrary()
+  if (custom) custom.render(main)
+  else if (page === 'home' || page === 'learn') dashboard(page === 'learn')
+  else if (page === 'settings') preferences()
+  else if (page === 'vocabulary') vocabulary()
+  else if (page === 'reading') readingLibrary()
   else if (page === 'speaking') speakingPractice(hash)
   else if (page === 'stories') readStory(hash)
   else if (unit) study(unit)
@@ -409,7 +478,9 @@ function render() {
     expanded.add(lessons[page === 'listening' ? listenResume() : resume()].m)
     home()
   }
-  window.scrollTo(0, 0)
+  rememberSection(l, unit)
+  if (hash === 'daily') $('#daily').scrollIntoView()
+  else window.scrollTo(0, 0)
 }
 window.onhashchange = render
 const rec = $('#rec'),
@@ -420,7 +491,8 @@ document.onclick = (e) => {
   const b = e.target.closest('button')
   if (!b) return
   if (b.id === 'voice' || b.hasAttribute('data-voice')) {
-    const task = $('#speakingTask')
+    window.speechSynthesis?.cancel()
+    const task = $('#speakingTask') || $('#answerTask')
     $('#recordPrompt').textContent = task ? task.textContent : ''
     $('#recordPrompt').hidden = !task
     rec.showModal()
@@ -431,6 +503,10 @@ document.onclick = (e) => {
     else expanded.add(m)
     list()
   }
+  if (page === 'bookmarks' && b.dataset.known) {
+    toggleWord(b.dataset.known)
+    list()
+  }
   if (b.hasAttribute('data-mark')) {
     const i = b.dataset.mark
     state.saved[i] = !state.saved[i]
@@ -439,25 +515,34 @@ document.onclick = (e) => {
     else b.outerHTML = mark(i)
   }
 }
-let recorder, url
+let recorder,
+  url,
+  recorderSession = 0
 function clearAudio() {
   if (url) URL.revokeObjectURL(url)
   playback.replaceChildren()
 }
 rec.onclose = () => {
+  recorderSession++
   if (recorder?.state === 'recording') recorder.stop()
+  recorder?.stream.getTracks().forEach((t) => t.stop())
+  recorder = null
+  record.disabled = false
+  record.textContent = 'Start recording'
   clearAudio()
 }
 record.onclick = async () => {
   if (recorder?.state === 'recording') {
+    record.disabled = true
     recorder.stop()
     return
   }
+  const session = recorderSession
   let stream
   record.disabled = true
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-    if (!rec.open) {
+    if (!rec.open || session !== recorderSession) {
       stream.getTracks().forEach((t) => t.stop())
       return
     }
@@ -467,8 +552,10 @@ record.onclick = async () => {
     r.ondataavailable = (e) => chunks.push(e.data)
     r.onstop = () => {
       stream.getTracks().forEach((t) => t.stop())
+      if (!rec.open || session !== recorderSession) return
+      recorder = null
+      record.disabled = false
       record.textContent = 'Start recording'
-      if (!rec.open) return
       clearAudio()
       url = URL.createObjectURL(new Blob(chunks, { type: r.mimeType }))
       playback.innerHTML = `<audio controls src="${url}"></audio><a href="${url}" download="practice.${r.mimeType.includes('mp4') ? 'm4a' : r.mimeType.includes('ogg') ? 'ogg' : 'webm'}">Download recording</a>`
@@ -478,10 +565,11 @@ record.onclick = async () => {
     record.textContent = 'Stop recording'
   } catch {
     stream?.getTracks().forEach((t) => t.stop())
+    if (!rec.open || session !== recorderSession) return
     playback.textContent =
       'মাইক্রোফোন চালু হয়নি। HTTPS বা localhost থেকে খুলে মাইক্রোফোনের অনুমতি দাও।'
   } finally {
-    record.disabled = false
+    if (session === recorderSession) record.disabled = false
   }
 }
 
@@ -507,7 +595,6 @@ const units = stages.flatMap(([level, goal, items], stage) =>
     }),
   ),
 )
-state.review ??= {}
 const due = (u) => state.review[u.key]?.due <= Date.now()
 const ready = () =>
   units.find((u) => u.key === state.current && !state.done[u.key]) ||
@@ -548,7 +635,7 @@ function roadmap() {
   main.innerHTML = `<section class="hero"><span class="badge"><i class="flag"></i> Starter to C1</span><h1>English for real life</h1><p>সহজ পরিচয় থেকে আত্মবিশ্বাসের সঙ্গে আলোচনা। শুনো, বলো, নিজেকে যাচাই করো।</p>
  <div class="meta">${icon('layers')} 6 levels <b>·</b> ${icon('book')} 24 lessons <b>·</b> ${icon('mic')} Speaking</div>
  <a class="primary" href="#${u.key}">${n === units.length ? 'Review lessons' : state.current ? 'Continue learning' : 'Start learning'} ${icon('arrow')}</a></section>
- <div class="shortcuts"><a href="#accent">Accent ${icon('arrow', 14)}</a><a href="#practice" id="jump">Review (${queue.length})</a><button id="how">Install app</button></div>
+ <div class="shortcuts"><a href="#accent">Accent ${icon('arrow', 14)}</a><button id="jump">${queue.length ? `Review (${queue.length})` : 'Today’s practice'}</button><button id="how">Install app</button></div>
  <div class="grid home roadmap"><div><div class="heading between"><h2>Learning path</h2><small>${n} / 24 completed</small></div>
  ${stages
    .map(([title, goal], i) => {
@@ -557,7 +644,7 @@ function roadmap() {
    })
    .join('')}</div>
  <aside><div class="box pad"><h3>Today’s practice</h3><p>৫ মিনিট শুনে বলো। ১০ মিনিট নিজের উত্তর রেকর্ড করে শোনো।</p><a class="green line" href="#${u.key}">${u.title} ${icon('arrow')}</a>
- ${queue.length ? '<h3 class="line">Review due · ' + queue.length + '</h3>' + queue.map((a) => '<a class="green" href="#' + a.key + '">' + a.title + '</a>').join('') : ''}</div>
+ ${queue.length ? '<h3 class="line" id="dueHeading">Review due · ' + queue.length + '</h3>' + queue.map((a) => '<a class="green" href="#' + a.key + '">' + a.title + '</a>').join('') : ''}</div>
  <div class="box pad"><h3>American Listening</h3><p>১০০টি ভিডিওতে সংলাপ, গল্প আর পডকাস্ট শুনে ইংরেজি বলার অনুশীলন করো।</p><a href="#listening" class="green line">Start listening ${icon('arrow')}</a></div>
  <div class="box pad"><h3>American Accent</h3><p>উচ্চারণ, ছন্দ আর দ্রুত কথোপকথনের জন্য ১৪০টি ভিডিও ও ৯৯টি অনুশীলন।</p><a href="#accent" class="green line">Explore accent lessons ${icon('arrow')}</a></div>
  <details class="box pad install"><summary>Install AccentLab</summary><p>Android বা কম্পিউটারে ব্রাউজারের মেনুতে Install app দেখো। iPhone বা iPad-এ Safari থেকে Share → Add to Home Screen বেছে নাও।</p><button id="install" class="primary" ${promptInstall ? '' : 'hidden'}>Install app</button><p id="cacheInfo"></p></details></aside></div>`
@@ -567,8 +654,12 @@ function roadmap() {
   }
   $('#jump').onclick = (e) => {
     e.preventDefault()
-    $('.roadmap aside').scrollIntoView({ block: 'center' })
+    const target = $('#dueHeading') || $('.roadmap aside h3')
+    target.scrollIntoView({ block: 'start' })
   }
+  installControls()
+}
+function installControls() {
   $('#install').onclick = async () => {
     if (promptInstall) {
       await promptInstall.prompt()
@@ -601,7 +692,8 @@ function study(u) {
   const pos = units.indexOf(u),
     nextUnit = units[pos + 1],
     review = due(u)
-  state.current = k
+  if (!state.done[k]) state.current = k
+  const attempt = review ? k + ':review:' : k
   save()
   const answers = [right, wrong, other],
     offset = Math.floor(Math.random() * 3)
@@ -618,9 +710,9 @@ function study(u) {
  ${[a, b].map((text, i) => `<button class="utterance" data-say="${i}">${icon('play', 16)} <span lang="en">${text}</span></button>`).join('')}<small id="speech" role="status">Device voice · en-US</small>
  <a href="${link(groups[accent - 1].ids[0])}" class="line green">Accent practice · ${groups[accent - 1].title} ${icon('arrow')}</a></section>
  <section class="box pad"><h3>Quick check</h3><strong>${q}</strong><div class="choices">${answers.map((_, i) => `<button class="outline" data-choice="${(i + offset) % 3}">${answers[(i + offset) % 3]}</button>`).join('')}</div><p role="status" id="result"></p></section>
- <section class="box pad"><h3>${j === 3 ? 'Level challenge' : 'Your turn'}</h3><p>${task}</p><button class="line outline" data-voice>${icon('mic')} Record your answer</button></section>
+ <section class="box pad"><h3>${j === 3 ? 'Level challenge' : 'Your turn'}</h3><p id="answerTask">${task}</p><button class="line outline" data-voice>${icon('mic')} Record your answer</button></section>
  <div class="controls between">${pos ? '<a href="#' + units[pos - 1].key + '">Previous</a>' : ''}<button id="finish" class="primary" disabled>${review ? 'Complete review' : state.done[k] ? 'Next' : 'Complete & next'}</button></div></div>
- <aside><section class="box pad"><h3>Self-assessment</h3>${criteria.map((t, i) => `<label class="task"><input type="checkbox" data-check="${i}" ${!review && state.checks[k + i] ? 'checked' : ''}>${t}</label>`).join('')}<p id="guide">কুইজে সঠিক উত্তর দাও এবং অনুশীলন শেষে সবগুলো ঘরে টিক দাও।</p></section>
+ <aside><section class="box pad"><h3>Self-assessment</h3>${criteria.map((t, i) => `<label class="task"><input type="checkbox" data-check="${i}" ${state.checks[attempt + i] ? 'checked' : ''}>${t}</label>`).join('')}<p id="guide">কুইজে সঠিক উত্তর দাও এবং অনুশীলন শেষে সবগুলো ঘরে টিক দাও।</p></section>
  <section class="box pad"><h3>My notes</h3><textarea aria-label="Lesson notes" placeholder="কী বদলাতে চাও?"></textarea><small>Saved in this browser</small></section></aside></div>`
   $('textarea').value = state.notes[k] || ''
   $('textarea').oninput = (e) => {
@@ -637,16 +729,22 @@ function study(u) {
         speechSynthesis.cancel()
         const s = new SpeechSynthesisUtterance([a, b][btn.dataset.say])
         s.lang = 'en-US'
-        s.rate = 0.88
+        s.rate = state.rate || 0.88
         s.onerror = (e) => {
           if (!['interrupted', 'canceled'].includes(e.error)) failed()
         }
         speechSynthesis.speak(s)
       }),
   )
-  let correct = !review && !!state.checks[k + 'quiz'],
-    missed = false
+  let correct = !!state.checks[attempt + 'quiz'],
+    missed = !!state.checks[attempt + 'missed']
   function update() {
+    document.querySelectorAll('[data-choice]').forEach((button) => {
+      button.classList.toggle(
+        'correct',
+        correct && button.dataset.choice === '0',
+      )
+    })
     $('#finish').disabled = !correct || !!$('[data-check]:not(:checked)')
     $('#guide').hidden = !$('#finish').disabled
     $('#result').textContent = correct
@@ -659,20 +757,19 @@ function study(u) {
     (btn) =>
       (btn.onclick = () => {
         correct = btn.dataset.choice === '0'
-        if (!correct) missed = true
-        if (!review) {
-          state.checks[k + 'quiz'] = correct
-          save()
+        if (!correct) {
+          missed = true
+          state.checks[attempt + 'missed'] = true
         }
+        state.checks[attempt + 'quiz'] = correct
+        save()
         update()
       }),
   )
   main.onchange = (e) => {
     if (e.target.hasAttribute('data-check')) {
-      if (!review) {
-        state.checks[k + e.target.dataset.check] = e.target.checked
-        save()
-      }
+      state.checks[attempt + e.target.dataset.check] = e.target.checked
+      save()
       update()
     }
   }
@@ -684,7 +781,15 @@ function study(u) {
         round,
         due: Date.now() + [1, 3, 7, 14, 30, 60][round] * 86400000,
       }
+      state.checks[attempt + 'missed'] = false
+      if (review) {
+        state.checks[attempt + 'quiz'] = false
+        criteria.forEach((_, i) => {
+          state.checks[attempt + i] = false
+        })
+      }
       state.done[k] = true
+      logTask('english', k, true)
       save()
     }
     location.hash = review || !nextUnit ? 'english' : nextUnit.key

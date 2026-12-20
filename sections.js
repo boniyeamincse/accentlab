@@ -1,0 +1,58 @@
+// Card order follows this list. Set enabled to false to hide a card.
+// A new route can supply its own render() and getProgress() functions.
+const sections = [
+  {
+    id: 'english',
+    title: 'English Course',
+    description: 'Build everyday English from the basics.',
+    icon: 'cap',
+    color: '#087562',
+    route: '#english',
+    enabled: true,
+  },
+  {
+    id: 'accent',
+    title: 'American Accent',
+    description: 'Train your sounds, stress and rhythm.',
+    icon: 'wave',
+    color: '#bd551f',
+    route: '#accent',
+    enabled: true,
+  },
+  {
+    id: 'listening',
+    title: 'Listening',
+    description: 'Follow conversations and podcasts.',
+    icon: 'headphones',
+    color: '#5750b6',
+    route: '#listening',
+    enabled: true,
+  },
+  {
+    id: 'reading',
+    title: 'Reading',
+    description: 'Explore stories from everyday life.',
+    icon: 'book',
+    color: '#2364b2',
+    route: '#reading',
+    enabled: true,
+  },
+  {
+    id: 'speaking',
+    title: 'Speaking',
+    description: 'Record your own answers out loud.',
+    icon: 'mic',
+    color: '#ad4075',
+    route: '#speaking',
+    enabled: true,
+  },
+  {
+    id: 'vocabulary',
+    title: 'Vocabulary',
+    description: 'Practice useful words and phrases.',
+    icon: 'cards',
+    color: '#976304',
+    route: '#vocabulary',
+    enabled: true,
+  },
+]
