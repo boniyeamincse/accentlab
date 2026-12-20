@@ -1,6 +1,6 @@
 # AccentLab
 
-[AI implementation plan](PROJECT_PLAN.md) · [Word copy](PROJECT_PLAN.docx)
+[AI implementation plan](PROJECT_PLAN.md) · [Word copy](PROJECT_PLAN.docx) · [Podcast plan](docs/PODCAST_PLAN.md) ([Word](docs/PODCAST_PLAN.docx))
 
 English has 24 introductory lessons. Accent has 239 steps with 140 videos and 99 practice tasks. Listening has 100 more videos in 10 modules. videos.csv follows the viewing order of Accent and then Listening. Each Accent module closes with a mentor video. The route numbers are permanent identifiers, so use Next to follow the sequence.
 
