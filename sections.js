@@ -55,4 +55,15 @@ const sections = [
     route: '#vocabulary',
     enabled: true,
   },
+  {
+    id: 'podcasts',
+    title: 'Podcasts',
+    description: 'From short listening practice to full interviews.',
+    icon: 'headphones',
+    color: '#12677d',
+    route: '#podcasts',
+    enabled: true,
+    render: podcastHome,
+    getProgress: podcastProgress,
+  },
 ]

@@ -1571,3 +1571,33 @@ button:disabled {
     height: 29px;
   }
 }
+
+.reader .practiceTip {
+  font-size: 16px;
+  margin-top: 14px;
+}
+#prompt + small {
+  flex-shrink: 0;
+}
+
+.podFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+.podFilters > * {
+  flex: 1 1 220px;
+  min-width: 0;
+  color: inherit;
+  background: white;
+  font: inherit;
+  padding: 12px;
+  border: 1px solid #dce5e4;
+  border-radius: 12px;
+}
+.podLevel { margin-bottom: 14px }
+.podLevel summary { cursor: pointer; padding: 18px; font-weight: 700 }
+.podLevel summary small { margin: 5px 0 0 18px; font-weight: 400 }
+.podLevel h3 { background: #edf6f6; padding: 12px 18px; margin: 0; font-size: 15px }
+.podRow .grow { min-width: 0; overflow-wrap: anywhere }

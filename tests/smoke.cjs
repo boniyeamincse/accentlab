@@ -39,7 +39,7 @@ const assert = require('node:assert/strict')
       await p.click('nav a[href="#learn"]')
       await p.click('.tileLink[href="#' + id + '"]')
     }
-    assert.equal(await p.locator('.tileLink').count(), 6)
+    assert.equal(await p.locator('.tileLink').count(), 7)
     await p.reload()
     await p.click('.tileLink[href="#vocabulary"]')
     assert.equal(await p.locator('.wordCard').count(), 12)
@@ -79,7 +79,7 @@ const assert = require('node:assert/strict')
     await p.waitForURL('**/#story-1')
     await openSection('speaking')
     await p.waitForSelector('#prompt')
-    assert.equal(await p.locator('#prompt option').count(), 24)
+    assert.equal(await p.locator('#prompt option').count(), 120)
     await p.click('#spoken')
     await p.reload()
     await p.waitForSelector('#prompt')
@@ -99,6 +99,30 @@ const assert = require('node:assert/strict')
         'menu overflow ' + width,
       )
     }
+    assert.deepEqual(
+      await p
+        .locator('#prompt optgroup')
+        .evaluateAll((gs) => gs.map((g) => g.children.length)),
+      [20, 20, 20, 20, 20, 20],
+    )
+    assert(
+      await p.evaluate(
+        () =>
+          new Set(speakingTasks.map((u) => u.key)).size === 120 &&
+          speakingTasks.every((u) => u.title && u.a && u.task && u.b),
+      ),
+    )
+    await p.selectOption('#prompt', 'sp-1-1')
+    await p.waitForURL('**/#speak-sp-1-1')
+    await p.click('#spoken')
+    assert.equal(await p.getAttribute('progress', 'value'), '2')
+    await p.reload()
+    assert.equal(await p.getAttribute('progress', 'value'), '2')
+    await p.click('.brand')
+    await p.waitForSelector('.welcome')
+    assert.match(await p.innerText('.tileLink[href="#speaking"]'), /2 \/ 120/)
+    await p.click('.welcome a')
+    await p.waitForSelector('#prompt')
     await p.selectOption('#prompt', 'en-6-4')
     await p.waitForURL('**/#speak-en-6-4')
     await openSection('accent')

@@ -11,6 +11,8 @@ const files = [
   'index.html',
   'style.css',
   'app.js',
+  'podcast-data.js',
+  'podcasts.js',
   'sections.js',
   'dashboard.js',
   'mentors.js',
@@ -19,6 +21,7 @@ const files = [
   'reader.js',
   'course.js',
   'english.js',
+  'speaking.js',
   'manifest.webmanifest',
   ...readdirSync('assets').map((f) => 'assets/' + f),
 ]

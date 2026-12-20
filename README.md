@@ -66,4 +66,4 @@ Set CHROMIUM_PATH to an existing Chromium executable to skip the browser downloa
 
 ## Reading and Speaking
 
-Open #reading for the 100-story library grouped by topic. #stories resumes the reader. Open #speaking for the 24 speaking tasks from English with separate practice progress.
+Open #reading for the 100-story library grouped by topic. #stories resumes the reader. Open #speaking for 120 speaking tasks across six levels (24 English lesson tasks and 96 standalone prompts in speaking.js) with separate practice progress.

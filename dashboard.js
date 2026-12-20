@@ -65,7 +65,7 @@ function rememberSection(l, unit) {
     (id === 'reading'
       ? stories[state.story - 1][0]
       : id === 'speaking'
-        ? units.find((u) => u.key === state.speaking)?.title
+        ? speakingTasks.find((u) => u.key === state.speaking)?.title
         : byWord.get(state.lastWord)?.word) ||
     ''
   save()
@@ -79,6 +79,7 @@ function trackTime() {
     ![
       'english',
       'listening',
+      'podcasts',
       '',
       'stories',
       'speaking',
@@ -142,12 +143,9 @@ function progressFor(section) {
       break
     }
     case 'speaking': {
-      const u =
-        units.find((u) => u.key === state.speaking && !state.spoken[u.key]) ||
-        units.find((u) => !state.spoken[u.key]) ||
-        units[0]
-      total = units.length
-      done = units.filter((u) => state.spoken[u.key]).length
+      const u = nextSpeaking()
+      total = speakingTasks.length
+      done = speakingTasks.filter((u) => state.spoken[u.key]).length
       unit = 'tasks'
       next = '#speak-' + u.key
       label = u.title

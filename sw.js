@@ -5,6 +5,8 @@ const files = [
   './index.html',
   './style.css',
   './app.js',
+  './podcast-data.js',
+  './podcasts.js',
   './sections.js',
   './dashboard.js',
   './mentors.js',
@@ -12,6 +14,7 @@ const files = [
   './stories.js',
   './reader.js',
   './english.js',
+  './speaking.js',
   './course.js',
   './manifest.webmanifest',
   ...[

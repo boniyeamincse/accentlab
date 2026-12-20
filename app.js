@@ -105,6 +105,7 @@ for (const [title, guide, items] of listeningModules) {
   }
   groups.push({ title, ids })
 }
+const listeningByVideo = new Map(listenOrder.map(i => [lessons[i].id, i]))
 const listenResume = () =>
   listenOrder.includes(state.listenLast) && !state.done[state.listenLast]
     ? state.listenLast
@@ -236,7 +237,7 @@ function list() {
       completed = count(ids)
     html += `<section class="box ${open ? 'open' : ''}"><button class="module" data-module="${m}" aria-expanded="${!!open}" ${collection || search ? 'disabled' : ''}><span class="num">${completed === ids.length ? icon('check') : pad(m >= accentCount ? m - accentCount + 1 : m + 1)}</span><span class="grow"><strong>${title}</strong><small>${collection || search ? filtered.length + ' results' : ids.length + ' lessons · ' + completed + ' completed'}</small></span>${collection || search ? '' : '<span class="' + (open ? 'up' : '') + '">' + icon('down') + '</span>'}</button>${open ? filtered.map(row).join('') : ''}</section>`
   })
-  if (collection) html += englishSaved() + savedWords()
+  if (collection) html += englishSaved() + savedWords() + podcastSaved()
   $('#list').innerHTML =
     html ||
     `<div class="box pad"><p>${search ? 'কোনো লেসন পাওয়া যায়নি।' : page === 'notes' ? 'লেসনে নোট লিখলে এখানে দেখতে পাবে।' : 'লেসনের পাশে বুকমার্ক আইকনে চাপলে এখানে জমা হবে।'}</p><a class="line green" href="${link(page === 'listening' ? listenResume() : resume())}">Go to lesson ${icon('arrow')}</a></div>`
@@ -360,6 +361,7 @@ function detail(l) {
   }
   $('#complete').onclick = () => {
     state.done[i] = !state.done[i]
+    if (l.listening && episodes.some(ep => ep.id === l.id)) logTask('podcasts', i, state.done[i])
     logTask(l.listening ? 'listening' : 'accent', i, state.done[i])
     save()
     if (!state.done[i]) detail(l)
@@ -397,22 +399,20 @@ function readingLibrary() {
 
 function speakingPractice(hash) {
   const unit =
-    units.find((u) => 'speak-' + u.key === hash) ||
-    units.find((u) => u.key === state.speaking && !state.spoken[u.key]) ||
-    units.find((u) => !state.spoken[u.key]) ||
-    units[0]
+    speakingTasks.find((u) => 'speak-' + u.key === hash) || nextSpeaking()
+  const inLevel = speakingTasks.filter((u) => u.stage === unit.stage)
   state.speaking = unit.key
   save()
-  const index = units.indexOf(unit)
-  const completed = units.filter((u) => state.spoken[u.key]).length
+  const index = speakingTasks.indexOf(unit)
+  const completed = speakingTasks.filter((u) => state.spoken[u.key]).length
   main.innerHTML = `<div class="reader">
- <div class="between shelf"><h2>Speaking</h2><small>${completed} / ${units.length} practiced</small></div>
- <progress aria-label="Speaking practice" value="${completed}" max="${units.length}"></progress>
+ <div class="between shelf"><h2>Speaking</h2><small role="status">${completed} / ${speakingTasks.length} practiced</small></div>
+ <progress aria-label="Speaking practice" value="${completed}" max="${speakingTasks.length}"></progress>
  <div class="picker between"><select id="prompt" aria-label="Choose a speaking task">
  ${stages
    .map(
      ([level], stage) =>
-       `<optgroup label="${level}">${units
+       `<optgroup label="${level}">${speakingTasks
          .filter((u) => u.stage === stage)
          .map(
            (u) =>
@@ -421,15 +421,16 @@ function speakingPractice(hash) {
          .join('')}</optgroup>`,
    )
    .join('')}</select>
- <a class="green" href="#${unit.key}">Full lesson ${icon('arrow', 16)}</a></div>
- <article class="box chapter"><small>${unit.level} · Task ${index + 1}</small>
+ <small>${inLevel.filter((u) => state.spoken[u.key]).length} / ${inLevel.length} in level</small></div>
+ <article class="box chapter"><div class="between"><small>${unit.level} · Task ${index + 1}</small>${unit.key.startsWith('en-') ? `<a class="green" href="#${unit.key}">Full lesson ${icon('arrow', 16)}</a>` : ''}</div>
  <h1>${unit.title}</h1><h3 lang="en">${escapeText(unit.a)}</h3><p class="line" id="speakingTask">${unit.task}</p>
- <details class="line"><summary>Example reply</summary><div class="example" lang="en">${escapeText(unit.b)}</div><p>${unit.hint}</p></details>
+ <details class="line"><summary>Example reply</summary><div class="example" lang="en">${escapeText(unit.b)}</div>${unit.hint ? `<p>${unit.hint}</p>` : ''}</details>
  <button data-voice class="primary line">${icon('mic')} Record your answer</button>
+ <p class="practiceTip">${state.spoken[unit.key] ? '✓ এই কাজের প্র্যাকটিস সেভ হয়েছে।' : 'বলা শেষ হলে Mark practiced চাপো। শুধু Next চাপলে কাজটি সম্পন্ন হিসেবে গণনা হবে না।'}</p>
  </article>
- <div class="between controls">${index ? `<a href="#speak-${units[index - 1].key}">${icon('back', 16)} Previous</a>` : '<span></span>'}
+ <div class="between controls">${index ? `<a href="#speak-${speakingTasks[index - 1].key}">${icon('back', 16)} Previous</a>` : '<span></span>'}
  <button class="outline" id="spoken">${state.spoken[unit.key] ? 'Mark incomplete' : 'Mark practiced'}</button>
- ${units[index + 1] ? `<a href="#speak-${units[index + 1].key}">Next ${icon('arrow', 16)}</a>` : '<span></span>'}</div></div>`
+ ${speakingTasks[index + 1] ? `<a href="#speak-${speakingTasks[index + 1].key}">Next ${icon('arrow', 16)}</a>` : '<span></span>'}</div></div>`
   $('#prompt').onchange = (e) => (location.hash = 'speak-' + e.target.value)
   $('#spoken').onclick = () => {
     state.spoken[unit.key] = !state.spoken[unit.key]
@@ -452,17 +453,20 @@ function render() {
       ? ''
       : 'english'
   if (hash === 'reading') page = 'reading'
-  if (hash === 'speaking' || hash.startsWith('speak-en-')) page = 'speaking'
+  if (hash === 'speaking' || hash.startsWith('speak-')) page = 'speaking'
   if (hash === 'listening' || l?.listening) page = 'listening'
   if (hash === 'stories' || /^story-\d+$/.test(hash)) page = 'stories'
   window.speechSynthesis?.cancel()
   main.onchange = null
   if (!hash || hash === 'home' || hash === 'daily') page = 'home'
   if (['learn', 'settings', 'vocabulary'].includes(hash)) page = hash
+  const episode = episodes.find(ep => podcastLink(ep) === '#' + hash)
+  if (episode) page = 'podcasts'
   if (custom) page = custom.id
   showNavigation()
   search = ''
-  if (custom) custom.render(main)
+  if (episode) podcastLesson(episode)
+  else if (custom) custom.render(main)
   else if (page === 'home' || page === 'learn') dashboard(page === 'learn')
   else if (page === 'settings') preferences()
   else if (page === 'vocabulary') vocabulary()
@@ -595,6 +599,29 @@ const units = stages.flatMap(([level, goal, items], stage) =>
     }),
   ),
 )
+// Keep all English lesson keys so existing speaking progress and links still work.
+const speakingTasks = stages.flatMap(([level], stage) => {
+  const linked = units.filter((u) => u.stage === stage)
+  const extra = extraSpeaking[stage].map(([key, title, a, task, b]) => ({
+    key,
+    title,
+    a,
+    task,
+    b,
+    stage,
+    level,
+  }))
+  return [...linked.slice(0, 3), ...extra, linked[3]]
+})
+function nextSpeaking() {
+  return (
+    speakingTasks.find(
+      (u) => u.key === state.speaking && !state.spoken[u.key],
+    ) ||
+    speakingTasks.find((u) => !state.spoken[u.key]) ||
+    speakingTasks[0]
+  )
+}
 const due = (u) => state.review[u.key]?.due <= Date.now()
 const ready = () =>
   units.find((u) => u.key === state.current && !state.done[u.key]) ||
