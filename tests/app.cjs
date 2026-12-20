@@ -74,8 +74,22 @@ const fs = require('node:fs')
     await context.setOffline(true)
     await p.evaluate(() => go(podcastLink(episodes[0])))
     await p.waitForSelector('.offlineNote')
+    // New version: a changed sw.js activates at once and offers a reload.
+    if (!process.env.BASE_URL) {
+      await context.setOffline(false)
+      const swFile = 'dist/sw.js'
+      const original = fs.readFileSync(swFile, 'utf8')
+      try {
+        fs.writeFileSync(swFile, original + '\n// test update\n')
+        await p.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()))
+        await p.waitForSelector('#updateBar', { timeout: 15000 })
+        await Promise.all([p.waitForEvent('load'), p.click('#updateBar button')])
+      } finally {
+        fs.writeFileSync(swFile, original)
+      }
+    }
     assert.deepEqual(errors, [])
-    console.log('Passed unknown route, audio byte ranges, backup restore, offline video note')
+    console.log('Passed unknown route, audio byte ranges, backup restore, offline video note, update bar')
   } finally {
     await browser.close()
   }

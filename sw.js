@@ -35,8 +35,15 @@ const files = [
   // build.mjs fills in the phonics clips.
   /* phonics audio */
 ]
+// Activate a new version as soon as it is cached instead of waiting for
+// every open tab to close; the page then offers a reload.
 self.addEventListener('install', (e) =>
-  e.waitUntil(caches.open(cacheName).then((c) => c.addAll(files))),
+  e.waitUntil(
+    caches
+      .open(cacheName)
+      .then((c) => c.addAll(files))
+      .then(() => self.skipWaiting()),
+  ),
 )
 self.addEventListener('activate', (e) =>
   e.waitUntil(

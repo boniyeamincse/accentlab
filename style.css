@@ -1888,3 +1888,24 @@ button:disabled {
     bottom: 20px;
   }
 }
+#updateBar {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 16px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+  font-size: 15px;
+}
+#updateBar button {
+  flex: none;
+  padding: 8px 14px;
+}

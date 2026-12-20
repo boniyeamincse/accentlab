@@ -873,10 +873,30 @@ function connectivity() {
 window.addEventListener('online', connectivity)
 window.addEventListener('offline', connectivity)
 connectivity()
-if ('serviceWorker' in navigator)
-  navigator.serviceWorker.register('./sw.js').catch(() => {
-    if ($('#cacheInfo'))
-      $('#cacheInfo').textContent = 'অফলাইন পাঠ চালু করা যায়নি।'
+if ('serviceWorker' in navigator) {
+  const hadWorker = !!navigator.serviceWorker.controller
+  navigator.serviceWorker
+    .register('./sw.js')
+    .then((reg) => {
+      // Look for a new version whenever the app comes back to the screen.
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) reg.update().catch(() => {})
+      })
+    })
+    .catch(() => {
+      if ($('#cacheInfo'))
+        $('#cacheInfo').textContent = 'অফলাইন পাঠ চালু করা যায়নি।'
+    })
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadWorker || $('#updateBar')) return
+    const bar = document.createElement('div')
+    bar.id = 'updateBar'
+    bar.setAttribute('role', 'status')
+    bar.innerHTML =
+      '<span>AccentLab-এর নতুন ভার্সন এসেছে।</span><button type="button" class="primary">Update</button>'
+    bar.querySelector('button').onclick = () => location.reload()
+    document.body.append(bar)
   })
+}
 cleanHash()
 render()
