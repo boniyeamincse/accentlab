@@ -46,7 +46,7 @@ const assert = require('node:assert/strict')
           ),
         ),
       ]),
-      [525, 115, 195, 270, 60, 2, 'old note', true, true],
+      [690, 115, 195, 270, 225, 2, 'old note', true, true],
     )
     await p.evaluate(() => {
       state.done = {}
@@ -67,7 +67,7 @@ const assert = require('node:assert/strict')
       await p.setViewportSize({ width, height: 800 })
       for (const [band, count] of [
         ['intermediate', 9],
-        ['advanced', 2],
+        ['advanced', 13],
         ['beginner', 8],
       ]) {
         await p
@@ -77,6 +77,24 @@ const assert = require('node:assert/strict')
         await fits()
       }
     }
+    const newTracks = await p.evaluate(() =>
+      podcastTracks
+        .filter((t) => t.category === 'advanced' && t.items.length === 15)
+        .map((t) => t.route),
+    )
+    assert.equal(newTracks.length, 11)
+    for (const route of newTracks) {
+      await p.evaluate((link) => go(link), route)
+      assert.equal(await p.locator('.podRow').count(), 15)
+      await fits()
+    }
+    await p.evaluate(() => go('host-built'))
+    await p.locator('.podRow a').nth(9).click()
+    await p.click('#complete')
+    assert.match(await p.innerText('.lesson .meta'), /NPR/)
+    await fits()
+    await p.click('.controls a:first-child')
+    await p.click('#complete')
     await p.evaluate(() => go('host-rachel'))
     await fits()
     await p.locator('.podRow a').first().click()

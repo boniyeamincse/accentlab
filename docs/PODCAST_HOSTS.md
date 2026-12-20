@@ -10,8 +10,8 @@
 |---|---|---|
 | 01. Beginner (A1–A2) • Easy English | 8 | 8 |
 | 02. Intermediate (B1–B2) • Natural English | 10 | 8 |
-| 03. Advanced (C1–C2) • Fluent English | 29 | 2 |
-| **মোট** | **47** | **18** |
+| 03. Advanced (C1–C2) • Fluent English | 29 | 13 |
+| **মোট** | **47** | **29** |
 
 **কীভাবে যাচাই করা হয়েছে** (yt-dlp দিয়ে, শুধু তথ্য পড়া হয়েছে, কোনো ভিডিও নামানো হয়নি):
 
@@ -55,17 +55,17 @@
 |---|---|---|---|---|---|---|---|
 | W1 | [Daily Stoic](https://www.youtube.com/@dailystoic) · Ryan Holiday | C1 | 400+ | 20 মি | — | ✅ আছে 10 | দর্শন আর সাক্ষাৎকার |
 | W1 | [Stuff You Should Know](https://www.youtube.com/@stuffyoushouldknow) · Josh Clark ও Chuck Bryant | C1–C2 | 400+ | 46 মি | 2026-12-20 | ✅ আছে 50 | দ্রুত, রসিক, অলিখিত আলোচনা |
-| W3 | [99% Invisible](https://www.youtube.com/@99percentinvisiblepodcast) · Roman Mars | C1 | 400+ | 37 মি | 2026-12-18 | 🆕 নতুন | নকশা আর স্থাপত্যের গল্প |
-| W3 | [Freakonomics Radio](https://www.youtube.com/@freakonomics) · Stephen Dubner | C1 | 400+ | 47 মি | 2026-12-18 | 🆕 নতুন | অর্থনীতি আর মানুষের আচরণ |
-| W3 | [Hard Fork](https://www.youtube.com/@hardfork) · Kevin Roose ও Casey Newton | C1 | 321 | 36 মি | 2026-12-18 | 🆕 নতুন | প্রযুক্তির খবর (NYT) |
-| W3 | [Hidden Brain](https://www.youtube.com/@hiddenbrain) · Shankar Vedantam | C1 | 26 | 16 মি | 2026-12-14 | 🆕 নতুন | মনোবিজ্ঞান; ধীর, পরিষ্কার উপস্থাপনা |
-| W3 | [How I Built This](https://www.youtube.com/@howibuiltthis) · Guy Raz | C1 | 12 | 67 মি | 2026-12-18 | 🆕 নতুন | উদ্যোক্তাদের সাক্ষাৎকার |
-| W3 | [Planet Money](https://www.youtube.com/@planetmoney) · NPR দল | B2–C1 | 384 | 10 মি | 2026-12-19 | 🆕 নতুন | অর্থনীতি গল্পের ভঙ্গিতে, ছোট পর্ব (১০ মিনিট) |
-| W3 | [Radiolab](https://www.youtube.com/@radiolabpod) · Radiolab দল | C1–C2 | 400+ | 38 মি | 2026-12-19 | 🆕 নতুন | বিজ্ঞান আর দর্শন, সাউন্ড-ডিজাইনসহ |
-| W3 | [TED](https://www.youtube.com/@ted) · TED বক্তারা | B2–C2 | 400+ | 12 মি | 2026-12-19 | ⚠️ যাচাই | বক্তারা নানা দেশের; শুধু আমেরিকান বক্তার টক বাছতে হবে |
-| W3 | [The Ezra Klein Show](https://www.youtube.com/@ezrakleinshow) · Ezra Klein | C2 | 356 | 66 মি | 2026-12-16 | 🆕 নতুন | গভীর আলোচনা · ⚠️ রাজনৈতিক পর্ব বাদ দেওয়া ভালো |
-| W3 | [The Mel Robbins Podcast](https://www.youtube.com/@melrobbins) · Mel Robbins | B2–C1 | 400+ | 65 মি | 2026-12-19 | 🆕 নতুন | জীবন আর অভ্যাস; পরিষ্কার উচ্চারণ |
-| W3 | [This American Life](https://www.youtube.com/@this-american-life) · Ira Glass | C1–C2 | 153 | 58 মি | 2026-12-14 | 🆕 নতুন | আমেরিকান জীবনের সত্য গল্প · ⚠️ কিছু পর্বে প্রাপ্তবয়স্ক বিষয় |
+| W3 | [99% Invisible](https://www.youtube.com/@99percentinvisiblepodcast) · Roman Mars | C1 | 400+ | 37 মি | 2026-12-18 | ✅ আছে 15 | নকশা আর স্থাপত্যের গল্প |
+| W3 | [Freakonomics Radio](https://www.youtube.com/@freakonomics) · Stephen Dubner | C1 | 400+ | 47 মি | 2026-12-18 | ✅ আছে 15 | অর্থনীতি আর মানুষের আচরণ |
+| W3 | [Hard Fork](https://www.youtube.com/@hardfork) · Kevin Roose ও Casey Newton | C1 | 321 | 36 মি | 2026-12-18 | ✅ আছে 15 | প্রযুক্তির খবর (NYT) |
+| W3 | [Hidden Brain](https://www.youtube.com/@hiddenbrain) · Shankar Vedantam | C1 | 26 | 16 মি | 2026-12-14 | ✅ আছে 15 | মনোবিজ্ঞান; ধীর, পরিষ্কার উপস্থাপনা |
+| W3 | [How I Built This](https://www.youtube.com/@howibuiltthis) · Guy Raz | C1 | 12 | 67 মি | 2026-12-18 | ✅ আছে 15 (10 + 5 NPR) | উদ্যোক্তাদের সাক্ষাৎকার |
+| W3 | [Planet Money](https://www.youtube.com/@planetmoney) · NPR দল | B2–C1 | 384 | 10 মি | 2026-12-19 | ✅ আছে 15 | অর্থনীতি গল্পের ভঙ্গিতে, ছোট পর্ব (১০ মিনিট) |
+| W3 | [Radiolab](https://www.youtube.com/@radiolabpod) · Radiolab দল | C1–C2 | 400+ | 38 মি | 2026-12-19 | ✅ আছে 15 | বিজ্ঞান আর দর্শন, সাউন্ড-ডিজাইনসহ |
+| W3 | [TED](https://www.youtube.com/@ted) · TED বক্তারা | B2–C2 | 400+ | 12 মি | 2026-12-19 | ✅ আছে 15 · উচ্চারণ যাচাই বাকি | বক্তারা নানা দেশের; শুধু আমেরিকান বক্তার টক বাছতে হবে |
+| W3 | [The Ezra Klein Show](https://www.youtube.com/@ezrakleinshow) · Ezra Klein | C2 | 356 | 66 মি | 2026-12-16 | ✅ আছে 15 | গভীর আলোচনা · ⚠️ রাজনৈতিক পর্ব বাদ দেওয়া ভালো |
+| W3 | [The Mel Robbins Podcast](https://www.youtube.com/@melrobbins) · Mel Robbins | B2–C1 | 400+ | 65 মি | 2026-12-19 | ✅ আছে 15 | জীবন আর অভ্যাস; পরিষ্কার উচ্চারণ |
+| W3 | [This American Life](https://www.youtube.com/@this-american-life) · Ira Glass | C1–C2 | 153 | 58 মি | 2026-12-14 | ✅ আছে 15 | আমেরিকান জীবনের সত্য গল্প · ⚠️ কিছু পর্বে প্রাপ্তবয়স্ক বিষয় |
 | W4 | [Acquired](https://www.youtube.com/@acquiredfm) · Ben Gilbert ও David Rosenthal | C2 | 97 | 146 মি | 2026-12-07 | 🆕 নতুন | খুব লম্বা (গড়ে ২ ঘণ্টার বেশি) কোম্পানির ইতিহাস |
 | W4 | [All-In](https://www.youtube.com/@allin) · Chamath, Jason, Sacks ও Friedberg | C2 | 400+ | 70 মি | 2026-12-19 | ⚠️ যাচাই | ব্যবসা ও প্রযুক্তি · ⚠️ রাজনৈতিক আর কড়া ভাষা |
 | W4 | [Armchair Expert](https://www.youtube.com/@armchairexpertpod) · Dax Shepard | C1–C2 | 400+ | 28 মি | 2026-12-19 | ⚠️ যাচাই | দীর্ঘ সাক্ষাৎকার · ⚠️ কড়া ভাষা |

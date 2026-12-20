@@ -165,7 +165,7 @@ function podcastHome(band) {
      return `<a href="#podcasts-${id}" ${id === current[0] ? 'aria-current="page"' : ''}>${name}<small>${level} · ${list.filter(podcastDone).length}/${list.length}</small></a>`
    })
    .join('')}</div>
- <h2>${current[3]}</h2><p>${current[4]}</p>
+ <h2>${current[3]}</h2><p>${current[4]}</p>${current[0] === 'advanced' ? '<small>স্তরগুলো আনুমানিক। সব অতিথির উচ্চারণ যাচাই করা হয়নি। অনুকরণের জন্য উপস্থাপকের কথার অংশ বেছে নাও।</small>' : ''}
  <div class="podTags">${tags.map((tag) => `<button aria-pressed="false">${tag}</button>`).join('')}</div>
  <div class="podFilters"><input id="podQuery" type="search" aria-label="Search all levels" placeholder="সব স্তরে বক্তা, পর্ব বা শব্দ খোঁজো…"></div>
  <div id="podList"></div>`
@@ -222,7 +222,7 @@ function podcastHostPage(t) {
     (o) => o.category === podcastBands[band + 1]?.[0],
   )
   main.innerHTML = `<a class="green" href="#podcasts-${t.category}">${icon('back')} Podcasts · ${podcastBands[band][1]}</a>
- <div class="grid podHost"><div class="lessonWrap"><section class="box pad">${speakerInfo(t)}<p>${t.tip}</p>
+ <div class="grid podHost"><div class="lessonWrap"><section class="box pad">${speakerInfo(t)}<p>${t.tip}</p>${t.category === 'advanced' ? '<small>সাক্ষাৎকারে অতিথির উচ্চারণ ভিন্ন হতে পারে।</small>' : ''}
  <a class="primary" href="${podcastLink(first)}">${firstOpen(t) ? 'Continue' : 'Review'} · ${first.order} ${icon('arrow')}</a>
  <a class="green line" href="https://www.youtube.com/@${t.handle}" target="_blank" rel="noopener">YouTube channel ↗</a></section>
  <section class="box"><h3 class="pad">Episodes · ${t.items.filter(podcastDone).length} / ${t.items.length}</h3>${t.items.slice(0, limit).map(podcastRow).join('')}
@@ -253,6 +253,7 @@ function podcastLesson(ep) {
  <div class="grid"><div class="lessonWrap">
  <section class="box"><iframe title="Podcast episode" allow="encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${ep.id}?rel=0"></iframe><div class="pad"><a class="green" href="https://www.youtube.com/watch?v=${ep.id}" target="_blank" rel="noopener">Watch on YouTube ↗</a></div></section>
  <section class="box pad"><h3>Words to practice</h3><p><b>${escapeText(ep.word)}</b> — ${escapeText(ep.bn)}</p><p><b>${escapeText(phrase)}</b> — ${escapeText(meaning)}</p>
+ ${ep.category === 'advanced' && ep.time.split(':').reduce((n, v) => n * 60 + Number(v), 0) >= 1800 ? '<p>প্রতি ১০ মিনিট পর থামো। একটি মূল কথা আর একটি উদাহরণ নিজের ভাষায় বলো। পরের বার কোথা থেকে শুনবে তা নোটে লিখে রাখো।</p>' : ''}
  <h3>Listen & respond</h3><p>${escapeText(question)}</p><p>“${escapeText(ep.topic)}” নিয়ে কোন তথ্যটি মনে আছে?</p>
  <h3>Shadow & speak</h3><p>১০ সেকেন্ড শুনে থামাও। বক্তার জোর আর বিরতি মিলিয়ে তিনবার বলো।</p>
  <p id="answerTask">${escapeText(ep.title)} — ${task}</p>
