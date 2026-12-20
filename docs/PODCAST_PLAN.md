@@ -106,6 +106,8 @@ Home → Podcasts কার্ড → স্তর (Beginner / Intermediate / Ad
 
 ## ৫। বক্তার তালিকা
 
+যাচাই করা পূর্ণ তালিকা (৪৭ জন বক্তা, ধাপসহ) আছে [PODCAST_HOSTS.md](PODCAST_HOSTS.md) আর [data/podcast-hosts.csv](../data/podcast-hosts.csv)-এ। নিচে শুরুর সারসংক্ষেপ।
+
 চিহ্ন: ✅ আছে · 🔁 Listening থেকে নেওয়া, প্রোগ্রেস ভাগ হবে · 🆕 নতুন, যাচাই লাগবে।
 
 ### 01. Beginner (A1–A2) • Easy English
