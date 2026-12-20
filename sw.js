@@ -22,6 +22,7 @@ const files = [
     'bn.woff2',
     'headphones.svg',
     'study.svg',
+    'author.jpg',
     'icon-180.png',
     'icon-192.png',
     'icon-512.png',
@@ -47,6 +48,8 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     (async () => {
       const cache = await caches.open(cacheName)
+      if (r.mode === 'navigate')
+        return (await cache.match('./index.html')) || fetch(r)
       return (await cache.match(r, { ignoreSearch: true })) || fetch(r)
     })(),
   )

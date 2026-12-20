@@ -1601,3 +1601,26 @@ button:disabled {
 .podLevel summary small { margin: 5px 0 0 18px; font-weight: 400 }
 .podLevel h3 { background: #edf6f6; padding: 12px 18px; margin: 0; font-size: 15px }
 .podRow .grow { min-width: 0; overflow-wrap: anywhere }
+.authorCard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.authorCard img {
+  width: 88px;
+  height: 88px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--line);
+}
+.authorCard p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  .authorCard {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -16,7 +16,7 @@ function readStory(hash) {
   state.read ??= {}
   save()
   if (hash !== 'story-' + active)
-    history.replaceState(null, '', '#story-' + active)
+    history.replaceState(null, '', '/story-' + active)
   const [title, text, terms] = stories[active - 1]
   const readCount = stories.filter((_, i) => state.read[i + 1]).length
   const topic = readingTopics[Math.floor((active - 1) / 20)]
@@ -54,25 +54,25 @@ function readStory(hash) {
  <div class="box lexicon">${terms.map(([phrase, bn, sample], i) => `<section class="entry" tabindex="-1" id="word${i}"><div class="between"><h3 lang="en">${escapeText(phrase)}</h3><button class="listen" data-listen="${i}" aria-label="Listen to example ${i + 1}">${icon('play', 14)} Listen</button></div><p>${escapeText(bn)}</p><div lang="en" class="example">${escapeText(sample)}</div></section>`).join('')}</div>
  <div class="box pad tip"><h3>Now tell it your way</h3><p>গল্পটা না দেখে নিজের ভাষায় বলো। তিনটি নতুন শব্দ বা ফ্রেজ দিয়ে তোমার জীবনের একটি ঘটনা রেকর্ড করো।</p><button class="green line" data-voice>${icon('mic')} Record your story</button></div>
  <div class="between controls">${active > 1 ? `<a href="#story-${active - 1}">${icon('back')} Previous</a>` : '<span></span>'}<button class="primary" id="advance">${active === stories.length ? 'Finish & review' : 'Next story'} ${icon('arrow')}</button></div></div>`
-  $('#choose').onchange = (e) => (location.hash = 'story-' + e.target.value)
+  $('#choose').onchange = (e) => go('story-' + e.target.value)
   $('#read').onclick = () => {
     state.read[active] = !state.read[active]
     logTask('reading',active,state.read[active])
     window.speechSynthesis?.cancel()
-    readStory(location.hash.slice(1))
+    readStory(route())
   }
   $('#advance').onclick = () => {
     state.read[active] = true
     logTask('reading',active,true)
     save()
     const firstUnread = stories.findIndex((_, i) => !state.read[i + 1])
-    location.hash =
+    go(
       'story-' +
       (active < stories.length
         ? active + 1
         : firstUnread < 0
           ? 1
-          : firstUnread + 1)
+          : firstUnread + 1))
   }
   document.querySelectorAll('[data-word]').forEach(
     (b) =>

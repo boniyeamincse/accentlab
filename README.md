@@ -42,6 +42,8 @@ node build.mjs
 python3 -m http.server 39306 --bind 127.0.0.1 --directory dist
 ```
 
+Pages use clean paths such as /english and /podcasts; old /#english links redirect automatically. The Python server has no fallback, so open the root URL first and let the service worker handle direct paths. Vercel rewrites them to index.html.
+
 Open http://127.0.0.1:39306/ and wait for the offline-ready message in Install AccentLab. Run the build again after editing files. Close all open tabs and relaunch to pick up a new worker. The build recreates dist.
 
 ## Vercel

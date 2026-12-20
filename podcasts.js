@@ -162,7 +162,7 @@ function podcastLesson(ep) {
     logTask('podcasts', key, done)
     if (typeof key === 'number') logTask('listening', key, done)
     save()
-    if (done) location.hash = nextEp ? podcastLink(nextEp) : '#podcasts'
+    if (done) go(nextEp ? podcastLink(nextEp) : '#podcasts')
     else podcastLesson(ep)
   }
 }

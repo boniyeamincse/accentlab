@@ -365,8 +365,8 @@ function detail(l) {
     logTask(l.listening ? 'listening' : 'accent', i, state.done[i])
     save()
     if (!state.done[i]) detail(l)
-    else if (following != null) location.hash = link(following)
-    else location.hash = l.listening ? 'listening' : 'accent'
+    else if (following != null) go(link(following))
+    else go(l.listening ? 'listening' : 'accent')
   }
 }
 function readingLibrary() {
@@ -431,7 +431,7 @@ function speakingPractice(hash) {
  <div class="between controls">${index ? `<a href="#speak-${speakingTasks[index - 1].key}">${icon('back', 16)} Previous</a>` : '<span></span>'}
  <button class="outline" id="spoken">${state.spoken[unit.key] ? 'Mark incomplete' : 'Mark practiced'}</button>
  ${speakingTasks[index + 1] ? `<a href="#speak-${speakingTasks[index + 1].key}">Next ${icon('arrow', 16)}</a>` : '<span></span>'}</div></div>`
-  $('#prompt').onchange = (e) => (location.hash = 'speak-' + e.target.value)
+  $('#prompt').onchange = (e) => (go('speak-' + e.target.value))
   $('#spoken').onclick = () => {
     state.spoken[unit.key] = !state.spoken[unit.key]
     logTask('speaking', unit.key, state.spoken[unit.key])
@@ -439,9 +439,25 @@ function speakingPractice(hash) {
   }
 }
 
+// Clean path routing: /english instead of /#english. Old /#x links still work.
+function route() {
+  return decodeURIComponent(location.pathname.slice(1)) || location.hash.slice(1)
+}
+function go(target, replace) {
+  const r = String(target).replace(/^[#/]+/, '')
+  const url = '/' + (r === 'home' ? '' : r)
+  if (url !== location.pathname || location.hash)
+    history[replace ? 'replaceState' : 'pushState'](null, '', url)
+  render()
+}
+function cleanHash() {
+  if (location.hash.length > 1)
+    history.replaceState(null, '', '/' + location.hash.slice(1))
+}
+
 function render() {
   trackTime()
-  const hash = location.hash.slice(1),
+  const hash = route(),
     l = lessons[Number(hash.split('lesson-')[1]) - 1]
   const unit = units.find((u) => u.key === hash)
   const custom = sections.find(
@@ -486,7 +502,17 @@ function render() {
   if (hash === 'daily') $('#daily').scrollIntoView()
   else window.scrollTo(0, 0)
 }
-window.onhashchange = render
+window.onhashchange = () => {
+  cleanHash()
+  render()
+}
+window.onpopstate = render
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]')
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return
+  e.preventDefault()
+  go(a.getAttribute('href'))
+})
 const rec = $('#rec'),
   record = $('#record'),
   playback = $('#playback')
@@ -819,7 +845,7 @@ function study(u) {
       logTask('english', k, true)
       save()
     }
-    location.hash = review || !nextUnit ? 'english' : nextUnit.key
+    go(review || !nextUnit ? 'english' : nextUnit.key)
   }
 }
 function connectivity() {
@@ -833,4 +859,5 @@ if ('serviceWorker' in navigator)
     if ($('#cacheInfo'))
       $('#cacheInfo').textContent = 'অফলাইন পাঠ চালু করা যায়নি।'
   })
+cleanHash()
 render()
