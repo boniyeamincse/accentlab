@@ -8,10 +8,10 @@
 
 | ভাগ | বক্তা | এখন অ্যাপে বা ভাগ করা |
 |---|---|---|
-| 01. Beginner (A1–A2) • Easy English | 8 | 6 |
-| 02. Intermediate (B1–B2) • Natural English | 10 | 3 |
+| 01. Beginner (A1–A2) • Easy English | 8 | 8 |
+| 02. Intermediate (B1–B2) • Natural English | 10 | 8 |
 | 03. Advanced (C1–C2) • Fluent English | 29 | 2 |
-| **মোট** | **47** | **11** |
+| **মোট** | **47** | **18** |
 
 **কীভাবে যাচাই করা হয়েছে** (yt-dlp দিয়ে, শুধু তথ্য পড়া হয়েছে, কোনো ভিডিও নামানো হয়নি):
 
@@ -30,22 +30,22 @@
 | W1 | [Listening Time](https://www.youtube.com/@listeningtimepodcast) · Listening Time | A1–A2 | 246 | 6 মি | 2026-05-27 | ✅ আছে 120 | ছোট, ধীর গল্প। সেরা ৪০টি মূল কার্ডে |
 | W1 | [Speak English With Vanessa](https://www.youtube.com/@speakenglishwithvanessa) · Vanessa | A2–B1 | 400+ | 19 মি | 2026-12-18 | 🔁 Listening/Accent থেকে 6 (Listening) | দৈনন্দিন কথাবার্তা, আমেরিকান উচ্চারণ |
 | W1 | [VOA Learning English](https://www.youtube.com/@voalearningenglish) · VOA (Anna ও অন্যরা) | A1–A2 | 400+ | 2 মি | 2025-04-29 | 🔁 Listening/Accent থেকে 20 (Listening) | মার্কিন সরকারের কাজ; ২০২৫-এর এপ্রিল থেকে নতুন ভিডিও নেই, পুরোনো আর্কাইভ চালু |
-| W2 | [ESLPod](https://www.youtube.com/@eslpod) · Lucy Tse ও Jeff McQuillan | A2–B1 | 376 | — | 2026-12-15 | 🆕 নতুন | ধীর সংলাপ, তারপর ব্যাখ্যা; ভিডিওর দৈর্ঘ্য যাচাই লাগবে |
-| W2 | [Espresso English](https://www.youtube.com/@espressoenglishnet) · Shayna | A2–B1 | 400+ | 4 মি | 2026-11-15 | 🆕 নতুন | ছোট (৪ মিনিট) শব্দ ও ব্যাকরণের পাঠ |
-| W2 | [Rachel's English](https://www.youtube.com/@rachelsenglish) · Rachel | A2–B2 | 400+ | 17 মি | 2026-12-08 | 🔁 Listening/Accent থেকে Accent course | উচ্চারণের বিশেষজ্ঞ; Accent কোর্সে আগে থেকেই আছে |
+| W2 | [ESLPod](https://www.youtube.com/@eslpod) · Lucy Tse ও Jeff McQuillan | A2–B1 | 376 | — | 2026-12-15 | ✅ আছে 15 | ধীর সংলাপ, তারপর ব্যাখ্যা; ভিডিওর দৈর্ঘ্য যাচাই লাগবে |
+| W2 | [Espresso English](https://www.youtube.com/@espressoenglishnet) · Shayna | A2–B1 | 400+ | 4 মি | 2026-11-15 | ✅ আছে 15 | ছোট (৪ মিনিট) শব্দ ও ব্যাকরণের পাঠ |
+| W2 | [Rachel's English](https://www.youtube.com/@rachelsenglish) · Rachel | A2–B2 | 400+ | 17 মি | 2026-12-08 | 🔁 Accent থেকে 15 | উচ্চারণের বিশেষজ্ঞ; Accent কোর্সে আগে থেকেই আছে |
 
 ## ৩। 02. Intermediate (B1–B2) • Natural English
 
 | ধাপ | শো · বক্তা | CEFR | ভিডিও | মাঝামাঝি দৈর্ঘ্য | সর্বশেষ | অবস্থা | কেন / নোট |
 |---|---|---|---|---|---|---|---|
 | W1 | [All Ears English](https://www.youtube.com/@allearsenglishpodcast) · Lindsay ও Michelle | B1–B2 | 400+ | 15 মি | 2026-12-19 | ✅ আছে 50 | দুইজনের প্রাণবন্ত আলাপ |
-| W1 | [American English Podcast](https://www.youtube.com/@americanenglishpodcast) · Shana | B1–B2 | 143 | 25 মি | 2026-12-14 | ✅ আছে 50 (48 + 2 Podcasts tab) | চ্যানেলে ১৪৩টি ভিডিও; পূর্ণ তালিকা data/podcast-hosts-এ |
+| W1 | [American English Podcast](https://www.youtube.com/@americanenglishpodcast) · Shana | B1–B2 | 143 | 25 মি | 2026-12-14 | ✅ আছে 105 (103 + 2 Podcasts tab) | চ্যানেলে ১৪৩টি ভিডিও; পূর্ণ তালিকা data/podcast-hosts-এ |
 | W1 | [English With Kayla](https://www.youtube.com/@englishwithkayla) · Kayla | B2 | 291 | 15 মি | 2026-12-14 | ✅ আছে 20 | এখন Advanced-এ আছে; শুনে B2-তে আনা যায় |
-| W2 | [English Speaking Success](https://www.youtube.com/@englishspeakingsuccess) · Coach Shane | B1–B2 | 377 | 17 মি | 2026-12-12 | 🆕 নতুন | কথোপকথনের অনুশীলন |
-| W2 | [Go Natural English](https://www.youtube.com/@gonaturalenglishlessons) · Gabby Wallace | B1 | 400+ | 10 মি | 2026-11-22 | 🆕 নতুন | ছোট, বন্ধুসুলভ পাঠ |
-| W2 | [Plain English](https://www.youtube.com/@plainenglishpod) · Plain English | B1–B2 | 400+ | 17 মি | 2026-12-14 | 🆕 নতুন | সাম্প্রতিক বিষয় সহজ ইংরেজিতে, ধীর আর স্বাভাবিক দুই গতি |
-| W2 | [Speak Confident English](https://www.youtube.com/@speakconfidentenglish) · Annemarie | B2 | 400+ | 14 মি | 2026-12-16 | 🆕 নতুন | পেশাগত যোগাযোগ, B2–C1 শিক্ষার্থীর জন্য |
-| W2 | [Speak English With Tiffani](https://www.youtube.com/@speakenglishwithtiffani) · Tiffani | B1–B2 | 400+ | 22 মি | 2026-12-13 | 🆕 নতুন | আত্মবিশ্বাস, কাজ আর দৈনন্দিন ইংরেজি |
+| W2 | [Daily English](https://www.youtube.com/@dailyeasyenglish) · Coach Shane | B1–B2 | 400+ | 7 মি | — | ✅ আছে 15 | কথ্য আমেরিকান অভিব্যক্তি |
+| W2 | [Go Natural English](https://www.youtube.com/@gonaturalenglishlessons) · Gabby Wallace | B1 | 400+ | 10 মি | 2026-11-22 | ✅ আছে 15 | ছোট, বন্ধুসুলভ পাঠ |
+| W2 | [Plain English](https://www.youtube.com/@plainenglishpod) · Plain English | B1–B2 | 400+ | 17 মি | 2026-12-14 | ✅ আছে 15 | সাম্প্রতিক বিষয় সহজ ইংরেজিতে, ধীর আর স্বাভাবিক দুই গতি |
+| W2 | [Speak Confident English](https://www.youtube.com/@speakconfidentenglish) · Annemarie | B2 | 400+ | 14 মি | 2026-12-16 | ✅ আছে 15 | পেশাগত যোগাযোগ, B2–C1 শিক্ষার্থীর জন্য |
+| W2 | [Speak English With Tiffani](https://www.youtube.com/@speakenglishwithtiffani) · Tiffani | B1–B2 | 400+ | 22 মি | 2026-12-13 | ✅ আছে 15 | আত্মবিশ্বাস, কাজ আর দৈনন্দিন ইংরেজি |
 | W4 | [Easy English](https://www.youtube.com/@easyenglishvideos) · Easy English দল | B1 | 221 | 11 মি | 2026-12-17 | ⚠️ যাচাই | রাস্তার সাক্ষাৎকার; কোন দেশে ধারণ করা, উচ্চারণ যাচাই লাগবে |
 | W4 | [RealLife English](https://www.youtube.com/@reallifeenglish1) · RealLife English দল | B1–B2 | 400+ | 16 মি | 2026-11-09 | ⚠️ যাচাই | উপস্থাপকদের উচ্চারণ মিশ্র; আমেরিকান উপস্থাপকের পর্ব বাছতে হবে |
 
@@ -111,7 +111,7 @@
 4. প্রতিটি পর্বের বাংলা বিষয়, শব্দ, ফ্রেজ আর প্রশ্ন তৈরি করো। শিক্ষককে দিয়ে যাচাই করাও।
 5. `podcasts.csv` আর `podcast-hosts.js`-এ যোগ করো। oEmbed দিয়ে সব ভিডিও চালু কিনা যাচাই করো, টেস্ট চালাও, তারপর commit করো।
 
-**প্রথম বক্তার তালিকা তৈরি আছে:** [data/podcast-hosts/americanenglishpodcast.csv](../data/podcast-hosts/americanenglishpodcast.csv)। চ্যানেলের Videos ট্যাবে ১৪৩টি ভিডিও আছে, যার ৪৮টি অ্যাপে আছে। অ্যাপের বাকি ২টি পর্ব চ্যানেলের Podcasts ট্যাবে, সেগুলোও চালু।
+**প্রথম বক্তার তালিকা তৈরি আছে:** [data/podcast-hosts/americanenglishpodcast.csv](../data/podcast-hosts/americanenglishpodcast.csv)। চ্যানেলের Videos ট্যাবে ১৪৩টি ভিডিও আছে, যার ১০৩টি অ্যাপে আছে। অ্যাপের বাকি ২টি পর্ব চ্যানেলের Podcasts ট্যাবে, সেগুলোও চালু।
 
 ## ৭। সতর্কতা
 

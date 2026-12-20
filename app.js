@@ -107,7 +107,10 @@ for (const [title, guide, items] of listeningModules) {
   }
   groups.push({ title, ids })
 }
-const listeningByVideo = new Map(listenOrder.map(i => [lessons[i].id, i]))
+// Accent practice steps repeat the video ID but have independent progress.
+const lessonByVideo = new Map(
+  [...order, ...listenOrder].filter(i => !lessons[i].practice).map(i => [lessons[i].id, i]),
+)
 const listenResume = () =>
   listenOrder.includes(state.listenLast) && !state.done[state.listenLast]
     ? state.listenLast
@@ -364,7 +367,7 @@ function detail(l) {
   }
   $('#complete').onclick = () => {
     state.done[i] = !state.done[i]
-    if (l.listening && episodes.some(ep => ep.id === l.id)) logTask('podcasts', i, state.done[i])
+    if (!l.practice && episodes.some(ep => ep.id === l.id)) logTask('podcasts', i, state.done[i])
     logTask(l.listening ? 'listening' : 'accent', i, state.done[i])
     save()
     if (!state.done[i]) detail(l)

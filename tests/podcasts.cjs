@@ -46,7 +46,7 @@ const assert = require('node:assert/strict')
           ),
         ),
       ]),
-      [405, 100, 150, 195, 60, 2, 'old note', true, true],
+      [525, 115, 195, 270, 60, 2, 'old note', true, true],
     )
     await p.evaluate(() => {
       state.done = {}
@@ -66,9 +66,9 @@ const assert = require('node:assert/strict')
     for (const width of [320, 375, 768, 1280, 320]) {
       await p.setViewportSize({ width, height: 800 })
       for (const [band, count] of [
-        ['intermediate', 4],
+        ['intermediate', 9],
         ['advanced', 2],
-        ['beginner', 5],
+        ['beginner', 8],
       ]) {
         await p
           .locator('a[href="#podcasts-' + band + '"]')
@@ -77,6 +77,19 @@ const assert = require('node:assert/strict')
         await fits()
       }
     }
+    await p.evaluate(() => go('host-rachel'))
+    await fits()
+    await p.locator('.podRow a').first().click()
+    await p.click('#complete')
+    assert.equal(await p.evaluate(() => count(order)), 1)
+    await p.evaluate(() =>
+      go(
+        link(podcastKey(podcastTracks.find((t) => t.id === 'rachel').items[0])),
+      ),
+    )
+    await p.click('#complete')
+    assert.equal(await p.evaluate(() => podcastProgress().done), 0)
+    await p.evaluate(() => go('podcasts-beginner'))
     await p.click('.podTags button:last-child')
     assert((await p.locator('.podMatch').count()) > 0)
     await p.click('a[href="#host-time"]')

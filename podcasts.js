@@ -23,7 +23,7 @@ const podcastLevels = [
   ],
 ]
 const podcastLink = (ep) => '#podcast-' + ep.id
-const podcastKey = (ep) => listeningByVideo.get(ep.id) ?? 'pod-' + ep.id
+const podcastKey = (ep) => lessonByVideo.get(ep.id) ?? 'pod-' + ep.id
 const podcastDone = (ep) => !!state.done[podcastKey(ep)]
 const episodes = podcastData.map(
   (
@@ -107,7 +107,7 @@ function podcastRow(ep) {
 function podcastSaved() {
   const items = episodes.filter((ep) => {
     const key = podcastKey(ep)
-    // Shared videos already appear under Listening.
+    // Shared videos already appear under Listening or Accent.
     return (
       typeof key === 'string' &&
       (page === 'notes' ? state.notes[key]?.trim() : state.saved[key]) &&
@@ -259,7 +259,7 @@ function podcastLesson(ep) {
  <button class="outline line" data-voice>${icon('mic')} Record your summary</button></section>
  <div class="between controls">${prev ? '<a href="' + podcastLink(prev) + '">Previous</a>' : ''}<button class="primary" id="complete">${podcastDone(ep) ? 'Mark incomplete' : nextEp ? 'Complete & next' : 'Complete episode'}</button>${nextEp ? '<a href="' + podcastLink(nextEp) + '">Next ' + icon('arrow') + '</a>' : ''}</div></div>
  <aside><section class="box pad"><h3>Practice checklist</h3>${checks.map((text, j) => `<label class="task"><input type="checkbox" data-check="${j}" ${state.checks[ep.id + '-' + j] ? 'checked' : ''}>${text}</label>`).join('')}</section>
- <section class="box pad"><h3>My notes</h3><textarea aria-label="Episode notes" placeholder="নতুন শব্দ দিয়ে নিজের বাক্য লেখো…"></textarea><small>Saved in this browser</small>${typeof key === 'number' ? '<a class="green line" href="' + link(key) + '">Shared with Listening</a>' : ''}</section>
+ <section class="box pad"><h3>My notes</h3><textarea aria-label="Episode notes" placeholder="নতুন শব্দ দিয়ে নিজের বাক্য লেখো…"></textarea><small>Saved in this browser</small>${typeof key === 'number' ? '<a class="green line" href="' + link(key) + '">Shared with ' + (lessons[key].listening ? 'Listening' : 'Accent') + '</a>' : ''}</section>
  ${nextEp ? '<section class="box pad"><small>UP NEXT</small><a class="green" href="' + podcastLink(nextEp) + '">' + escapeText(nextEp.title) + '</a></section>' : ''}</aside></div>`
   $('textarea').value = state.notes[key] || ''
   $('textarea').oninput = (e) => {
@@ -275,7 +275,8 @@ function podcastLesson(ep) {
   $('#complete').onclick = () => {
     const done = (state.done[key] = !podcastDone(ep))
     logTask('podcasts', key, done)
-    if (typeof key === 'number') logTask('listening', key, done)
+    if (typeof key === 'number')
+      logTask(lessons[key].listening ? 'listening' : 'accent', key, done)
     save()
     if (done) go(nextEp ? podcastLink(nextEp) : track.route)
     else podcastLesson(ep)
