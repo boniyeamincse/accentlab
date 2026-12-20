@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 300">
+<defs>
+<pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#278672"/></pattern>
+<g id="spark" fill="#fff8df" stroke="#102f30" stroke-width="2.5"><path d="M0-22Q2-2 16 0Q2 2 0 22Q-2 2-16 0Q-2-2 0-22Z"/></g>
+<g id="ear" stroke="#102f30" stroke-width="4" stroke-linejoin="round">
+<rect x="-52" y="-34" width="39" height="68" rx="16" fill="#113b38"/>
+<rect x="-38" y="-51" width="59" height="102" rx="26" fill="#30b699"/>
+<path d="M-31-18Q-30-41-15-42" stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>
+<rect x="-10" y="-60" width="45" height="120" rx="21" fill="#ff994e"/>
+<rect x="9" y="-60" width="37" height="120" rx="18" fill="#ffbd74"/>
+<rect x="20" y="-40" width="19" height="80" rx="10" fill="#173938"/>
+<path d="M-1-38v69" stroke="#ffe4b3" stroke-linecap="round"/>
+</g>
+</defs>
+<circle cx="225" cy="157" r="132" fill="#fff7e2"/>
+<path fill="url(#dots)" d="M28 105h94v94H28zm295-50h81v95h-81z"/>
+<g stroke="#247967" fill="none" stroke-width="1.6"><ellipse cx="226" cy="157" rx="215" ry="73" transform="rotate(-17 226 157)"/></g>
+<g transform="rotate(-12 228 154)">
+<path d="M127 189C72-26 383-26 329 189" stroke="#102f30" stroke-width="33" fill="none"/>
+<path d="M127 189C72-26 383-26 329 189" stroke="#d6fff4" stroke-width="24" fill="none"/>
+<path d="M117 122C130 5 324 5 339 122" stroke="#102f30" stroke-width="39" fill="none"/>
+<path d="M117 122C130 5 324 5 339 122" stroke="#28aa8d" stroke-width="30" fill="none"/>
+<path d="M117 110C139 9 304 10 334 99" fill="none" stroke="#9bedd8" stroke-width="5" stroke-linecap="round"/>
+<path d="M114 132l17-4m193 0 16 4" stroke="#102f30" stroke-width="7"/>
+<use href="#ear" transform="translate(134 199) rotate(-12)"/>
+<use href="#ear" transform="translate(322 199) scale(-1 1) rotate(-12)"/>
+</g>
+<path stroke="#ed7134" stroke-width="7" stroke-linecap="round" d="M191 169v8m12-23v36m12-55v74m12-56v40m12-79v111m12-82v59m12-46v32m12-21v9"/>
+<use href="#spark" transform="translate(78 75) rotate(12)"/><use href="#spark" transform="translate(393 205) scale(.8)"/><use href="#spark" transform="translate(314 263) scale(.55)"/>
+<path d="M45 224l23-5m-18 24 22-13M356 64l13-24m1 36 21-16" stroke="#102f30" stroke-width="4" stroke-linecap="round"/>
+<circle cx="46" cy="139" r="6" fill="#ff9654" stroke="#102f30" stroke-width="2"/><circle cx="396" cy="115" r="7" fill="#16816e" stroke="#102f30" stroke-width="2"/>
+</svg>

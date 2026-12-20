@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="bn">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#087562" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icon-180.png" />
+  <link rel="icon" href="assets/icon-192.png" />
+  <title>AccentLab · Learn English</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <div class="wrap top">
+      <a href="#" class="brand"
+        ><span
+          ><svg
+            width="28"
+            height="28"
+            viewBox="0 0 28 28"
+            stroke="white"
+            stroke-width="3"
+            stroke-linecap="round"
+          >
+            <path d="M3 12v4m5-9v14m6-18v22m6-17v12m5-8v4" /></svg></span
+        >AccentLab</a
+      >
+      <nav></nav>
+      <button id="voice" class="outline"></button>
+    </div>
+  </header>
+  <div id="offline" hidden>
+    অফলাইন • পাঠ ও অনুশীলন চালু আছে। ভিডিও দেখতে ইন্টারনেট লাগবে।
+  </div>
+  <main class="wrap"></main>
+  <dialog id="rec">
+    <button class="close" aria-label="Close" onclick="rec.close()">×</button>
+    <h2>Voice recorder</h2>
+    <p id="recordPrompt" hidden></p>
+    <p>
+      নিজের উচ্চারণ রেকর্ড করে শুনে দেখো। অডিও এই ডিভাইসেই থাকবে। বন্ধ করার আগে
+      চাইলে ডাউনলোড করে নাও।
+    </p>
+    <button class="primary" id="record">Start recording</button>
+    <div id="playback" role="status"></div>
+  </dialog>
+  <div role="status" id="status"></div>
+  <script src="course.js"></script>
+  <script src="english.js"></script>
+  <script src="mentors.js"></script>
+  <script src="stories.js"></script>
+  <script src="reader.js"></script>
+  <script src="listening.js"></script>
+  <script src="app.js"></script>
+</html>

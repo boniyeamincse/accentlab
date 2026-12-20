@@ -1,0 +1,53 @@
+# AccentLab
+
+[AI implementation plan](PROJECT_PLAN.md) · [Word copy](PROJECT_PLAN.docx)
+
+English has 24 introductory lessons. Accent has 239 steps with 140 videos and 99 practice tasks. Listening has 100 more videos in 10 modules. videos.csv follows the viewing order of Accent and then Listening. Each Accent module closes with a mentor video. The route numbers are permanent identifiers, so use Next to follow the sequence.
+
+Open #stories to resume or #story-1 to start the 100 short stories. Tap a highlighted phrase for its Bengali meaning and another example. Next story marks a story read. Use the selector to browse without marking. Listen uses the device's speech synthesis voice.
+
+ No database, secrets or paid service is needed. Notes and progress stay in the current browser and origin. Download any recording before closing the recorder.
+
+## Listening path
+
+Open #listening or start at #lesson-240. Use the module selector to skip to a topic. The new lessons use separate progress from Accent and share notes and bookmarks. See listening.csv for the 100 new links in order. The spoken example in each lesson is a practice prompt, not a transcript. Local exercises remain available offline but video playback requires a connection.
+
+- 01–02 • [VOA Learning English](https://learningenglish.voanews.com/p/5644.html) beginner situations.
+- 03–04 • [English with Jennifer](https://www.englishwithjennifer.com/) reading and retelling.
+- 05 • English with Kim and Speak English With Vanessa listening and dictation.
+- 06–10 • [American English Podcast](https://americanenglishpodcast.com/about-me/) hosted by Shana. Expressions, everyday topics, stories and culture. Selection is based on channel, host and episode information. Individual guest voices and audio clips have not been exhaustively checked.
+
+## Local preview
+
+Run these commands from the project directory with Node.js 22 and Python 3.
+
+```sh
+node build.mjs
+python3 -m http.server 39306 --bind 127.0.0.1 --directory dist
+```
+
+Open http://127.0.0.1:39306/ and wait for the offline-ready message in Install AccentLab. Run the build again after editing files. Close all open tabs and relaunch to pick up a new worker. The build recreates dist.
+
+## Vercel
+
+Extract the ZIP first. Import the project root containing vercel.json into Vercel or run `npx vercel` from that directory for a preview. Use Other as framework, `node build.mjs` for Build Command and `dist` for Output Directory. Configuration is included. Do not upload the ZIP as a static page. Verify the preview before running `npx vercel --prod`. Use the stable production URL for student progress.
+
+## Installation
+
+Android users can open the HTTPS site in Chrome and use Install app or Add to Home screen. On iPhone or iPad use Safari, Share, Add to Home Screen. Use a supporting desktop browser's install control. Local lessons and quizzes work offline after the initial cache finishes. YouTube requires a connection. Speech synthesis varies by device. Microphone features need permission on HTTPS or localhost.
+
+## Browser smoke test
+
+With the local preview running, use Node and Playwright in a development environment.
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node tests/smoke.cjs
+```
+
+Set CHROMIUM_PATH to an existing Chromium executable to skip the browser download. BASE_URL overrides the test URL. The test uses an isolated browser context and a simulated microphone.
+
+## Reading and Speaking
+
+Open #reading for the 100-story library grouped by topic. #stories resumes the reader. Open #speaking for the 24 speaking tasks from English with separate practice progress.

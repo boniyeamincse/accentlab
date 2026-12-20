@@ -1,0 +1,7 @@
+*.zip
+dist
+*.md
+*.docx
+videos.csv
+tests
+listening.csv
