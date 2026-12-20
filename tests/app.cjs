@@ -56,6 +56,20 @@ const fs = require('node:fs')
       await p.evaluate(() => [state.notes['ph-satp'], phonicsProgress().done]),
       ['backup note', 1],
     )
+    // Vocabulary: pager under the list, listen buttons, filter not clipped.
+    await p.setViewportSize({ width: 1280, height: 900 })
+    await p.evaluate(() => go('#vocabulary'))
+    await p.waitForSelector('.wordCard')
+    assert.equal(await p.locator('.wordCard [data-speak]').count(), 12)
+    assert(
+      await p.evaluate(() => $('.wordSearch select').getBoundingClientRect().width >= 130),
+    )
+    const firstWord = () => p.locator('.wordCard h3').first().textContent()
+    const before = await firstWord()
+    await p.click('[data-page="12"]')
+    assert.notEqual(await firstWord(), before)
+    await p.click('[data-page="-12"]')
+    assert.equal(await firstWord(), before)
     // Offline: video pages explain that YouTube needs a connection.
     await context.setOffline(true)
     await p.evaluate(() => go(podcastLink(episodes[0])))

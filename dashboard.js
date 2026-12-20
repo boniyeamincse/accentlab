@@ -290,7 +290,7 @@ function preferences() {
 }
 function wordCard(w) {
   return `<section class="box pad wordCard" id="${w.key}">
- <div class="between"><h3>${escapeText(w.word)}</h3>${mark(w.key)}</div>
+ <div class="between"><h3>${escapeText(w.word)}</h3><span class="flex wordTools"><button data-speak="${w.key}" aria-label="Listen to ${escapeText(w.word)}">${icon('wave', 19)}</button>${mark(w.key)}</span></div>
  <p>${escapeText(w.bn)}</p><div lang="en" class="example">${escapeText(w.example)}</div>
  <div class="between line"><a href="#story-${w.story}">Story ${pad(w.story)} · ${escapeText(w.title)}</a>
  <button class="outline" data-known="${w.key}" aria-pressed="${!!state.known[w.key]}">${state.known[w.key] ? icon('check', 15) + ' Learned' : 'Mark learned'}</button></div></section>`
@@ -345,9 +345,11 @@ function vocabulary() {
       Math.max(0, Math.floor((results.length - 1) / 12) * 12),
     )
     const words = results.slice(offset, offset + 12)
+    const pager = (bottom) =>
+      `<div class="between wordPages"><button ${bottom ? 'data-page="-12"' : 'id="earlier"'} ${!offset ? 'disabled' : ''}>${icon('back')} Previous</button><small>${offset + 1}–${offset + words.length} of ${results.length}</small><button ${bottom ? 'data-page="12"' : 'id="later"'} ${offset + 12 >= results.length ? 'disabled' : ''}>Next ${icon('arrow')}</button></div>`
+    // A second pager under the list saves scrolling back up after 12 cards.
     $('#words').innerHTML = words.length
-      ? `<div class="between wordPages"><button id="earlier" ${!offset ? 'disabled' : ''}>${icon('back')} Previous</button><small>${offset + 1}–${offset + words.length} of ${results.length}</small><button id="later" ${offset + 12 >= results.length ? 'disabled' : ''}>Next ${icon('arrow')}</button></div>` +
-        words.map(wordCard).join('')
+      ? pager() + words.map(wordCard).join('') + pager(true)
       : '<p class="box pad">এই তালিকায় কোনো শব্দ পাওয়া যায়নি।</p>'
     if (!words.length) return
     $('#earlier').onclick = () => {
@@ -358,6 +360,16 @@ function vocabulary() {
       offset += 12
       show()
     }
+    $('#words')
+      .querySelectorAll('[data-page]')
+      .forEach(
+        (b) =>
+          (b.onclick = () => {
+            offset += Number(b.dataset.page)
+            show()
+            $('.wordSearch').scrollIntoView()
+          }),
+      )
     if (!input.value && filter.value === 'all') {
       state.lastWord = words[0].key
       state.recent.vocabulary = words[0].word
@@ -380,3 +392,10 @@ function vocabulary() {
   }
   show()
 }
+
+// Vocabulary cards: read the word, then its example sentence.
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-speak]')
+  const w = b && byWord.get(b.dataset.speak)
+  if (w) phonicsSay(w.word.replace(/…/g, '') + '. ' + w.example)
+})

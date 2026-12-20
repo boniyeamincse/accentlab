@@ -1779,3 +1779,28 @@ button:disabled {
   background: #fff6e0;
   font-size: 15px;
 }
+.wordSearch input {
+  flex: 1 1 auto;
+}
+.wordSearch select {
+  flex: none;
+  width: auto;
+  min-width: 132px;
+}
+.wordTools {
+  gap: 4px;
+  flex: none;
+}
+.wordTools [data-speak] {
+  color: var(--green);
+}
+@media (max-width: 380px) {
+  .wordSearch {
+    flex-wrap: wrap;
+  }
+  .wordSearch input,
+  .wordSearch select {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}
