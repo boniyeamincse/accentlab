@@ -46,7 +46,7 @@ const assert = require('node:assert/strict')
           ),
         ),
       ]),
-      [690, 115, 195, 270, 225, 2, 'old note', true, true],
+      [855, 115, 195, 270, 390, 2, 'old note', true, true],
     )
     await p.evaluate(() => {
       state.done = {}
@@ -67,7 +67,7 @@ const assert = require('node:assert/strict')
       await p.setViewportSize({ width, height: 800 })
       for (const [band, count] of [
         ['intermediate', 9],
-        ['advanced', 13],
+        ['advanced', 24],
         ['beginner', 8],
       ]) {
         await p
@@ -82,12 +82,16 @@ const assert = require('node:assert/strict')
         .filter((t) => t.category === 'advanced' && t.items.length === 15)
         .map((t) => t.route),
     )
-    assert.equal(newTracks.length, 11)
+    assert.equal(newTracks.length, 22)
     for (const route of newTracks) {
       await p.evaluate((link) => go(link), route)
       assert.equal(await p.locator('.podRow').count(), 15)
       await fits()
     }
+    await p.evaluate(() => go('host-acquired'))
+    await p.locator('.podRow a').first().click()
+    assert.match(await p.innerText('.lessonWrap'), /প্রতি ১০ মিনিট/)
+    await fits()
     await p.evaluate(() => go('host-built'))
     await p.locator('.podRow a').nth(9).click()
     await p.click('#complete')

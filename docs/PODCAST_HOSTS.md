@@ -10,8 +10,10 @@
 |---|---|---|
 | 01. Beginner (A1–A2) • Easy English | 8 | 8 |
 | 02. Intermediate (B1–B2) • Natural English | 10 | 8 |
-| 03. Advanced (C1–C2) • Fluent English | 29 | 13 |
-| **মোট** | **47** | **29** |
+| 03. Advanced (C1–C2) • Fluent English | 29 | 24 |
+| **মোট** | **47** | **40** |
+
+W4-এ ১১টি শো থেকে ১৬৫টি পাঠ যোগ হয়েছে। ৭টি শোর আরও ১০৫টি লিংক উচ্চারণ ও ভাষা পর্যালোচনার জন্য আলাদা রাখা হয়েছে। অ্যাপের মোট ৮৫৫টি পাঠের মধ্যে এই ১০৫টি নেই। [পর্যালোচনার তালিকা](../data/podcast-review-w4.csv)
 
 **কীভাবে যাচাই করা হয়েছে** (yt-dlp দিয়ে, শুধু তথ্য পড়া হয়েছে, কোনো ভিডিও নামানো হয়নি):
 
@@ -46,8 +48,8 @@
 | W2 | [Plain English](https://www.youtube.com/@plainenglishpod) · Plain English | B1–B2 | 400+ | 17 মি | 2026-12-14 | ✅ আছে 15 | সাম্প্রতিক বিষয় সহজ ইংরেজিতে, ধীর আর স্বাভাবিক দুই গতি |
 | W2 | [Speak Confident English](https://www.youtube.com/@speakconfidentenglish) · Annemarie | B2 | 400+ | 14 মি | 2026-12-16 | ✅ আছে 15 | পেশাগত যোগাযোগ, B2–C1 শিক্ষার্থীর জন্য |
 | W2 | [Speak English With Tiffani](https://www.youtube.com/@speakenglishwithtiffani) · Tiffani | B1–B2 | 400+ | 22 মি | 2026-12-13 | ✅ আছে 15 | আত্মবিশ্বাস, কাজ আর দৈনন্দিন ইংরেজি |
-| W4 | [Easy English](https://www.youtube.com/@easyenglishvideos) · Easy English দল | B1 | 221 | 11 মি | 2026-12-17 | ⚠️ যাচাই | রাস্তার সাক্ষাৎকার; কোন দেশে ধারণ করা, উচ্চারণ যাচাই লাগবে |
-| W4 | [RealLife English](https://www.youtube.com/@reallifeenglish1) · RealLife English দল | B1–B2 | 400+ | 16 মি | 2026-11-09 | ⚠️ যাচাই | উপস্থাপকদের উচ্চারণ মিশ্র; আমেরিকান উপস্থাপকের পর্ব বাছতে হবে |
+| W4 | [Easy English](https://www.youtube.com/@easyenglishvideos) · Easy English দল | B1 | 221 | 11 মি | 2026-12-17 | ⚠️ 15 পর্যালোচনাধীন | রাস্তার সাক্ষাৎকার; কোন দেশে ধারণ করা, উচ্চারণ যাচাই লাগবে |
+| W4 | [RealLife English](https://www.youtube.com/@reallifeenglish1) · RealLife English দল | B1–B2 | 400+ | 16 মি | 2026-11-09 | ⚠️ 15 পর্যালোচনাধীন | উপস্থাপকদের উচ্চারণ মিশ্র; আমেরিকান উপস্থাপকের পর্ব বাছতে হবে |
 
 ## ৪। 03. Advanced (C1–C2) • Fluent English
 
@@ -66,22 +68,22 @@
 | W3 | [The Ezra Klein Show](https://www.youtube.com/@ezrakleinshow) · Ezra Klein | C2 | 356 | 66 মি | 2026-12-16 | ✅ আছে 15 | গভীর আলোচনা · ⚠️ রাজনৈতিক পর্ব বাদ দেওয়া ভালো |
 | W3 | [The Mel Robbins Podcast](https://www.youtube.com/@melrobbins) · Mel Robbins | B2–C1 | 400+ | 65 মি | 2026-12-19 | ✅ আছে 15 | জীবন আর অভ্যাস; পরিষ্কার উচ্চারণ |
 | W3 | [This American Life](https://www.youtube.com/@this-american-life) · Ira Glass | C1–C2 | 153 | 58 মি | 2026-12-14 | ✅ আছে 15 | আমেরিকান জীবনের সত্য গল্প · ⚠️ কিছু পর্বে প্রাপ্তবয়স্ক বিষয় |
-| W4 | [Acquired](https://www.youtube.com/@acquiredfm) · Ben Gilbert ও David Rosenthal | C2 | 97 | 146 মি | 2026-12-07 | 🆕 নতুন | খুব লম্বা (গড়ে ২ ঘণ্টার বেশি) কোম্পানির ইতিহাস |
-| W4 | [All-In](https://www.youtube.com/@allin) · Chamath, Jason, Sacks ও Friedberg | C2 | 400+ | 70 মি | 2026-12-19 | ⚠️ যাচাই | ব্যবসা ও প্রযুক্তি · ⚠️ রাজনৈতিক আর কড়া ভাষা |
-| W4 | [Armchair Expert](https://www.youtube.com/@armchairexpertpod) · Dax Shepard | C1–C2 | 400+ | 28 মি | 2026-12-19 | ⚠️ যাচাই | দীর্ঘ সাক্ষাৎকার · ⚠️ কড়া ভাষা |
-| W4 | [Colin and Samir](https://www.youtube.com/@colinandsamir) · Colin ও Samir | B2–C1 | 354 | 16 মি | 2026-12-07 | 🆕 নতুন | ক্রিয়েটর অর্থনীতি |
-| W4 | [Conan O'Brien Needs a Friend](https://www.youtube.com/@teamcoco) · Conan O'Brien | C1–C2 | 400+ | 10 মি | 2026-12-18 | ⚠️ যাচাই | রসিকতা; শব্দের খেলা বোঝা কঠিন · ⚠️ মাঝে মাঝে কড়া ভাষা |
-| W4 | [Crash Course](https://www.youtube.com/@crashcourse) · CrashCourse উপস্থাপকরা | B2–C1 | 400+ | 12 মি | 2026-12-15 | 🆕 নতুন | শিক্ষামূলক, দ্রুত গতি |
-| W4 | [Huberman Lab](https://www.youtube.com/@hubermanlab) · Andrew Huberman | C2 | 400+ | 129 মি | 2026-12-17 | 🆕 নতুন | বিজ্ঞান, খুব লম্বা পর্ব |
-| W4 | [Huge If True](https://www.youtube.com/@cleoabram) · Cleo Abram | B2–C1 | 69 | 16 মি | 2026-12-17 | 🆕 নতুন | প্রযুক্তি সহজ ভাষায় |
-| W4 | [Lenny's Podcast](https://www.youtube.com/@lennyspodcast) · Lenny Rachitsky | C1–C2 | 396 | 79 মি | 2026-12-15 | ⚠️ যাচাই | প্রোডাক্ট আর স্টার্টআপ; উপস্থাপকের উচ্চারণ যাচাই |
-| W4 | [NPR](https://www.youtube.com/@npr) · NPR | B2–C1 | 400+ | 7 মি | 2026-12-10 | 🆕 নতুন | খবর আর ছোট ভিডিও |
-| W4 | [SmartLess](https://www.youtube.com/@smartless) · Jason Bateman, Sean Hayes ও Will Arnett | C2 | 345 | 60 মি | 2026-12-17 | ⚠️ যাচাই | তারকাদের আড্ডা · ⚠️ কড়া ভাষা |
-| W4 | [The Rich Roll Podcast](https://www.youtube.com/@richroll) · Rich Roll | C1 | 400+ | 115 মি | 2026-12-18 | 🆕 নতুন | স্বাস্থ্য আর জীবন, খুব লম্বা |
-| W4 | [The Tim Ferriss Show](https://www.youtube.com/@timferriss) · Tim Ferriss | C1–C2 | 400+ | 11 মি | 2026-12-19 | 🆕 নতুন | দীর্ঘ সাক্ষাৎকার; চ্যানেলে অনেক ছোট ক্লিপ |
-| W4 | [Waveform](https://www.youtube.com/@waveform) · Marques Brownlee ও David Imel | C1 | 326 | 80 মি | 2026-12-18 | 🆕 নতুন | প্রযুক্তি আর গ্যাজেট |
-| W4 | [Y Combinator](https://www.youtube.com/@ycombinator) · Y Combinator | C1 | 400+ | 24 মি | 2026-12-15 | 🆕 নতুন | স্টার্টআপ পরামর্শ |
-| W4 | [a16z](https://www.youtube.com/@a16z) · a16z | C1–C2 | 400+ | 42 মি | 2026-12-18 | 🆕 নতুন | প্রযুক্তি বিনিয়োগ আলোচনা |
+| W4 | [Acquired](https://www.youtube.com/@acquiredfm) · Ben Gilbert ও David Rosenthal | C2 | 97 | 146 মি | 2026-12-07 | ✅ আছে 15 | খুব লম্বা (গড়ে ২ ঘণ্টার বেশি) কোম্পানির ইতিহাস |
+| W4 | [All-In](https://www.youtube.com/@allin) · Chamath, Jason, Sacks ও Friedberg | C2 | 400+ | 70 মি | 2026-12-19 | ⚠️ 15 পর্যালোচনাধীন | ব্যবসা ও প্রযুক্তি · ⚠️ রাজনৈতিক আর কড়া ভাষা |
+| W4 | [Armchair Expert](https://www.youtube.com/@armchairexpertpod) · Dax Shepard | C1–C2 | 400+ | 28 মি | 2026-12-19 | ⚠️ 15 পর্যালোচনাধীন | দীর্ঘ সাক্ষাৎকার · ⚠️ কড়া ভাষা |
+| W4 | [Colin and Samir](https://www.youtube.com/@colinandsamir) · Colin ও Samir | B2–C1 | 354 | 16 মি | 2026-12-07 | ✅ আছে 15 | ক্রিয়েটর অর্থনীতি |
+| W4 | [Conan O'Brien Needs a Friend](https://www.youtube.com/@teamcoco) · Conan O'Brien | C1–C2 | 400+ | 10 মি | 2026-12-18 | ⚠️ 15 পর্যালোচনাধীন | রসিকতা; শব্দের খেলা বোঝা কঠিন · ⚠️ মাঝে মাঝে কড়া ভাষা |
+| W4 | [Crash Course](https://www.youtube.com/@crashcourse) · CrashCourse উপস্থাপকরা | B2–C1 | 400+ | 12 মি | 2026-12-15 | ✅ আছে 15 | শিক্ষামূলক, দ্রুত গতি |
+| W4 | [Huberman Lab](https://www.youtube.com/@hubermanlab) · Andrew Huberman | C2 | 400+ | 129 মি | 2026-12-17 | ✅ আছে 15 | বিজ্ঞান, খুব লম্বা পর্ব |
+| W4 | [Huge If True](https://www.youtube.com/@cleoabram) · Cleo Abram | B2–C1 | 69 | 16 মি | 2026-12-17 | ✅ আছে 15 | প্রযুক্তি সহজ ভাষায় |
+| W4 | [Lenny's Podcast](https://www.youtube.com/@lennyspodcast) · Lenny Rachitsky | C1–C2 | 396 | 79 মি | 2026-12-15 | ⚠️ 15 পর্যালোচনাধীন | প্রোডাক্ট আর স্টার্টআপ; উপস্থাপকের উচ্চারণ যাচাই |
+| W4 | [NPR](https://www.youtube.com/@npr) · NPR | B2–C1 | 400+ | 7 মি | 2026-12-10 | ✅ আছে 15 | খবর আর ছোট ভিডিও |
+| W4 | [SmartLess](https://www.youtube.com/@smartless) · Jason Bateman, Sean Hayes ও Will Arnett | C2 | 345 | 60 মি | 2026-12-17 | ⚠️ 15 পর্যালোচনাধীন | তারকাদের আড্ডা · ⚠️ কড়া ভাষা |
+| W4 | [The Rich Roll Podcast](https://www.youtube.com/@richroll) · Rich Roll | C1 | 400+ | 115 মি | 2026-12-18 | ✅ আছে 15 | স্বাস্থ্য আর জীবন, খুব লম্বা |
+| W4 | [The Tim Ferriss Show](https://www.youtube.com/@timferriss) · Tim Ferriss | C1–C2 | 400+ | 11 মি | 2026-12-19 | ✅ আছে 15 | দীর্ঘ সাক্ষাৎকার; চ্যানেলে অনেক ছোট ক্লিপ |
+| W4 | [Waveform](https://www.youtube.com/@waveform) · Marques Brownlee ও David Imel | C1 | 326 | 80 মি | 2026-12-18 | ✅ আছে 15 | প্রযুক্তি আর গ্যাজেট |
+| W4 | [Y Combinator](https://www.youtube.com/@ycombinator) · Y Combinator | C1 | 400+ | 24 মি | 2026-12-15 | ✅ আছে 15 | স্টার্টআপ পরামর্শ |
+| W4 | [a16z](https://www.youtube.com/@a16z) · a16z | C1–C2 | 400+ | 42 মি | 2026-12-18 | ✅ আছে 15 | প্রযুক্তি বিনিয়োগ আলোচনা |
 
 ## ৫। যাদের বাদ দেওয়া হয়েছে
 

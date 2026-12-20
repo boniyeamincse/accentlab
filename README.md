@@ -26,11 +26,13 @@ Edit sections.js to reorder cards, hide one with `enabled: false`, or add an obj
 
 ## Podcast directory
 
-Open /podcasts and choose Beginner (195), Intermediate (270), or Advanced (225). Listening Time has a separate track for longer stories. The 29 shows contribute 690 distinct YouTube links, including 105 American English Podcast episodes at /host-shana. The 100 videos shared with Listening and 15 shared with Accent use the same progress, notes and bookmarks. The directory and practice prompts work offline. Playback uses YouTube online.
+Open /podcasts and choose Beginner (195), Intermediate (270), or Advanced (390). Listening Time has a separate track for longer stories. The 40 shows contribute 855 distinct YouTube links, including 105 American English Podcast episodes at /host-shana. The 100 videos shared with Listening and 15 shared with Accent use the same progress, notes and bookmarks. The directory and practice prompts work offline. Playback uses YouTube online.
 
-Edit podcasts.csv, then run `python3 scripts/build-podcasts.py` before `node build.mjs`. Keep YouTube IDs stable. Number Order from 1 within each Host and Category pair. Add show profiles to podcast-hosts.js. The source roster in data/podcast-hosts.csv tracks the original survey and the first three completed waves. The CEFR labels and speech speeds are estimates. YouTube oEmbed metadata was checked for the 690 selections. Full listening and guest accent review remain open.
+Edit podcasts.csv, then run `python3 scripts/build-podcasts.py` before `node build.mjs`. Keep YouTube IDs stable. Number Order from 1 within each Host and Category pair. Add show profiles to podcast-hosts.js. The source roster in data/podcast-hosts.csv tracks the original survey and all four waves. The CEFR labels and speech speeds are estimates. YouTube oEmbed metadata was checked for the 855 selections. Full listening and guest accent review remain open.
 
 Wave 3 adds 15 selections each from 11 advanced shows, including talks, short excerpts and full interviews. The How I Built This track uses 10 links from the show and 5 from [NPR’s official playlist](https://www.youtube.com/playlist?list=PLp-wXwmbv3z-1f-IDSSMABEEms7zLHPN7). Use the episode’s YouTube link for the exact source. The Bengali prompts and bilingual examples are original practice material.
+
+Wave 4 adds 165 lessons across 11 advanced shows. NPR includes the [Life Kit explainers](https://www.youtube.com/playlist?list=PLp-wXwmbv3z-0atHi9lnjEL5e4J4wyH6v) and [interviews](https://www.youtube.com/playlist?list=PLp-wXwmbv3z8j7sBQtW8hNLBi8dtFyXrJ). The [review sheet](data/podcast-review-w4.csv) holds 105 additional links from the seven shows flagged in the original survey. They are excluded from the app and progress totals. The empty columns are for listening checks, suitable time ranges and reviewer names.
 
 ## Listening path
 
