@@ -1909,3 +1909,47 @@ button:disabled {
   flex: none;
   padding: 8px 14px;
 }
+
+/* Podcast directory */
+.podWelcome p, .podHost, .podCards, .podTabs { overflow-wrap: anywhere }
+.podTabs, .podCards {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  margin: 22px 0;
+}
+.podTabs a, .podTags button {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 14px;
+  padding: 14px;
+  font-weight: 700;
+}
+.podTabs small, .podIdentity small { margin-top: 6px }
+.podTabs [aria-current], .podTags [aria-pressed=true] {
+  background: #086858;
+  color: white;
+}
+.podTabs [aria-current] small { color: #dcfff4 }
+.podTags { display:flex; flex-wrap:wrap; gap: 8px }
+.podTags button { font-size: 13px; padding: 8px 12px; border-radius: 24px }
+.podCard { display:flex; flex-direction:column; color: inherit }
+.podCard:hover, .podMatch { border-color: #086858; background: #effaf7 }
+.podCard p { flex: 1 }
+.podCard .between { margin: 20px 0 8px; font-size: 14px; color: #086858 }
+.podCard progress { width: 100%; height: 9px; accent-color:#086858 }
+.podIdentity { display:flex; gap: 12px; align-items:center; font-size: 18px }
+.podIdentity span {
+  border-radius: 50%; width: 48px; height: 48px; color: white;
+  display:grid; place-items:center; font-size: 15px; font-weight: 700; flex-shrink:0;
+}
+.podHost { margin-top: 20px }
+.podHost .line { display: block }
+@media(max-width:960px){.podCards {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+  .podCards { grid-template-columns: 1fr }
+  .podTabs { gap: 4px }
+  .podTabs a { padding: 12px 1px; text-align:center; font-size: clamp(11px,3.2vw,14px) }
+  .podTabs small { font-size: 11px; line-height:1.6 }
+  .podWelcome p { font-size: 14px }
+}

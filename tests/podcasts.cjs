@@ -12,19 +12,48 @@ const assert = require('node:assert/strict')
     await p.goto(process.env.BASE_URL || 'http://127.0.0.1:39306')
     await p.waitForFunction(() => navigator.serviceWorker.controller)
     await p.context().setOffline(true)
+    await p.evaluate(() => {
+      const key = 'pod-' + episodes[0].id
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          done: { [key]: true, [listenOrder[0]]: true },
+          notes: { [key]: 'old note' },
+          saved: { [key]: true },
+        }),
+      )
+    })
+    await p.reload()
     await p.click('.tileLink[href="#podcasts"]')
-    await p.waitForSelector('#podHost')
+    await p.waitForSelector('#podQuery')
     assert.deepEqual(
       await p.evaluate(() => [
         new Set(episodes.map((e) => e.id)).size,
         episodes.filter((e) => typeof podcastKey(e) === 'number').length,
-        ...Array.from(
-          document.querySelectorAll('.podLevel'),
-          (el) => el.querySelectorAll('.podRow').length,
+        ...podcastBands.map(
+          ([id]) => episodes.filter((e) => e.category === id).length,
+        ),
+        podcastProgress().done,
+        state.notes[podcastKey(episodes[0])],
+        state.saved[podcastKey(episodes[0])],
+        podcastTracks.every((t) =>
+          t.items.every(
+            (e, i) =>
+              e.order === i + 1 &&
+              e.tag &&
+              e.level >= 0 &&
+              (!i || e.level >= t.items[i - 1].level),
+          ),
         ),
       ]),
-      [300, 50, 50, 50, 50, 50, 50, 50],
+      [405, 100, 150, 195, 60, 2, 'old note', true, true],
     )
+    await p.evaluate(() => {
+      state.done = {}
+      state.notes = {}
+      state.saved = {}
+      save()
+    })
     const fits = async () =>
       assert(
         await p.evaluate(() => document.body.scrollWidth <= innerWidth),
@@ -34,8 +63,39 @@ const assert = require('node:assert/strict')
     await p.fill('#podQuery', 'নাশতা')
     assert((await p.locator('.podRow').count()) > 0)
     await p.fill('#podQuery', '')
-    await p.selectOption('#podHost', { label: 'American English Podcast' })
-    assert.equal(await p.locator('.podRow').count(), 50)
+    for (const width of [320, 375, 768, 1280, 320]) {
+      await p.setViewportSize({ width, height: 800 })
+      for (const [band, count] of [
+        ['intermediate', 4],
+        ['advanced', 2],
+        ['beginner', 5],
+      ]) {
+        await p
+          .locator('a[href="#podcasts-' + band + '"]')
+          .evaluate((a) => a.click())
+        assert.equal(await p.locator('.podCard').count(), count)
+        await fits()
+      }
+    }
+    await p.click('.podTags button:last-child')
+    assert((await p.locator('.podMatch').count()) > 0)
+    await p.click('a[href="#host-time"]')
+    assert.equal(await p.locator('details .podRow').count(), 60)
+    await p.evaluate(() => go(podcastLink(episodes[149])))
+    await p.click('#complete')
+    assert.equal(
+      await p.evaluate(() => route()),
+      await p.evaluate(() => podcastLink(episodes[350]).slice(1)),
+    )
+    await p.evaluate(() => {
+      go(podcastLink(episodes[149]))
+    })
+    await p.click('#complete')
+    await p.click('a[href="#host-shana"]')
+    await p.click('a[href="#podcasts-intermediate"]')
+    await p.click('a[href="#host-shana"]')
+    await fits()
+    assert.equal(await p.locator('.podRow').count(), 105)
     await p.locator('.podRow a').first().click()
     await p.fill('textarea', 'shared note')
     await fits()

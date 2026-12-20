@@ -4,12 +4,12 @@ const podcastLevels = [
   [
     'Intermediate',
     'American expressions',
-    'আজকের কথাটি দিয়ে নিজের জীবনের একটি ঘটনা বলো।',
+    'আজকের বিষয়ের সঙ্গে নিজের অভিজ্ঞতা মিলিয়ে বলো।',
   ],
   [
     'Upper intermediate',
     'Natural conversation',
-    'দুই বক্তার কথার সারাংশ ৪৫ সেকেন্ডে বলো।',
+    'যা শুনলে তার সারাংশ ৪৫ সেকেন্ডে বলো।',
   ],
   [
     'Advanced',
@@ -22,8 +22,28 @@ const podcastLevels = [
     'দুই মিনিটে মূল বক্তব্য, প্রমাণ আর তোমার মতামত বলো।',
   ],
 ]
+const podcastLink = (ep) => '#podcast-' + ep.id
+const podcastKey = (ep) => listeningByVideo.get(ep.id) ?? 'pod-' + ep.id
+const podcastDone = (ep) => !!state.done[podcastKey(ep)]
 const episodes = podcastData.map(
-  ([id, time, host, title, topic, word, bn], index) => ({
+  (
+    [
+      id,
+      time,
+      host,
+      title,
+      topic,
+      word,
+      bn,
+      speaker,
+      category,
+      cefr,
+      tag,
+      order,
+      group,
+    ],
+    index,
+  ) => ({
     id,
     time,
     host,
@@ -31,31 +51,58 @@ const episodes = podcastData.map(
     topic,
     word,
     bn,
+    speaker,
+    category,
+    cefr,
+    tag,
+    order,
+    group,
     index,
-    level: Math.floor(index / 50),
-    group: Math.floor(index / 10),
+    level: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].indexOf(cefr),
   }),
 )
-const podcastLink = (ep) => '#podcast-' + ep.id
-const podcastKey = (ep) => listeningByVideo.get(ep.id) ?? 'pod-' + ep.id
-const podcastDone = (ep) => !!state.done[podcastKey(ep)]
+const podcastTracks = podcastBands.flatMap(([category]) =>
+  podcastHosts.flatMap((host) => {
+    const items = episodes
+      .filter((e) => e.speaker === host.id && e.category === category)
+      .sort((a, b) => a.order - b.order)
+    if (!items.length) return []
+    const minutes = Math.round(
+      items.reduce(
+        (sum, e) =>
+          sum + e.time.split(':').reduce((n, v) => 60 * n + Number(v), 0),
+        0,
+      ) /
+        60 /
+        items.length,
+    )
+    const range = [...new Set(items.map((e) => e.cefr))].join('–')
+    const route =
+      '#host-' +
+      host.id +
+      (host.id === 'time' && category === 'intermediate' ? '-stories' : '')
+    return [{ ...host, category, items, minutes, range, route }]
+  }),
+)
+const trackFor = (ep) => podcastTracks.find((t) => t.items.includes(ep))
+const firstOpen = (t) => t.items.find((e) => !podcastDone(e))
 function podcastProgress() {
-  const last = episodes.find((ep) => ep.id === state.podcastLast)
+  const last = episodes.find((e) => e.id === state.podcastLast)
   const current =
-    last && !podcastDone(last)
-      ? last
-      : episodes.find((ep) => !podcastDone(ep)) || episodes[0]
+    (last && (!podcastDone(last) ? last : firstOpen(trackFor(last)))) ||
+    podcastTracks.map(firstOpen).find(Boolean) ||
+    episodes[0]
   return {
     total: episodes.length,
     done: episodes.filter(podcastDone).length,
     unit: 'episodes',
     next: podcastLink(current),
-    label: current.title,
+    label: trackFor(current).name + ' · ' + current.title,
   }
 }
 function podcastRow(ep) {
   const key = podcastKey(ep)
-  return `<div class="row podRow"><a class="grow" href="${podcastLink(ep)}"><span class="circle ${podcastDone(ep) ? 'done' : ''}">${icon(podcastDone(ep) ? 'check' : 'play', 15)}</span><div class="grow">${ep.index + 1}. ${escapeText(ep.title)}<small class="teacher">${escapeText(ep.host)} · ${ep.time}</small>${page === 'notes' ? '<div class="savedNote">' + escapeText(state.notes[key]) + '</div>' : ''}</div></a>${mark(key)}</div>`
+  return `<div class="row podRow"><a class="grow" href="${podcastLink(ep)}"><span class="circle ${podcastDone(ep) ? 'done' : ''}">${icon(podcastDone(ep) ? 'check' : 'play', 15)}</span><div class="grow">${ep.order}. ${escapeText(ep.title)}<small class="teacher">${escapeText(ep.host)} · ${ep.cefr} · ${ep.tag} · ${ep.time}</small>${page === 'notes' ? '<div class="savedNote">' + escapeText(state.notes[key]) + '</div>' : ''}</div></a>${mark(key)}</div>`
 }
 function podcastSaved() {
   const items = episodes.filter((ep) => {
@@ -76,65 +123,133 @@ function podcastSaved() {
         '</section>'
     : ''
 }
-function podcastHome() {
+function podcastMatches(ep, q) {
+  const t = trackFor(ep)
+  return [
+    t.name,
+    t.show,
+    ep.host,
+    ep.title,
+    ep.topic,
+    ep.word,
+    ep.bn,
+    ep.tag,
+    ep.cefr,
+    podcastGroups[ep.group][0],
+  ]
+    .join(' ')
+    .toLowerCase()
+    .includes(q)
+}
+function speakerInfo(t) {
+  return `<div class="podIdentity"><span style="background:${t.color}">${t.initials}</span><div><strong>${t.show}</strong><small>${t.name}</small></div></div>
+ <p>${t.bio}</p><small>${t.range} · American English · ${t.speed} গতি · গড়ে ${t.minutes} মিনিট</small>`
+}
+function podcastHome(band) {
   const { done, total, next, label } = podcastProgress()
-  const active = episodes.find((ep) => podcastLink(ep) === next)
-  const hosts = [...new Set(episodes.map((ep) => ep.host))]
-  main.innerHTML = `<section class="welcome"><div class="eyebrow">6 levels · ${done} / ${total} completed</div>
- <h1>American Podcasts</h1><p>ছোট অনুশীলন দিয়ে শুরু করো। ধীরে ধীরে স্বাভাবিক গতির আলাপ আর দীর্ঘ সাক্ষাৎকারে যাও।</p>
- <a class="primary" href="${next}">${done === total ? 'Review' : done || state.podcastLast ? 'Continue' : 'Start'} · ${active.index + 1} ${icon('arrow')}</a>
- <p>${escapeText(label)} · ${active.time}</p></section>
- <div class="podFilters"><input id="podQuery" type="search" aria-label="Search episodes" placeholder="Search episodes or words…"><select id="podHost" aria-label="Podcast channel"><option value="">All channels</option>${hosts.map((h) => '<option>' + escapeText(h) + '</option>').join('')}</select></div>
+  const category = Array.isArray(band)
+    ? band[0]
+    : state.podcastBand ||
+      episodes.find((e) => e.id === state.podcastLast)?.category ||
+      'beginner'
+  const current = podcastBands.find((b) => b[0] === category) || podcastBands[0]
+  state.podcastBand = current[0]
+  save()
+  const tracks = podcastTracks.filter((t) => t.category === current[0])
+  const tags = [...new Set(tracks.flatMap((t) => t.items.map((e) => e.tag)))]
+  main.innerHTML = `<section class="welcome podWelcome"><div class="eyebrow">${done} / ${total} completed</div><h1>American Podcasts</h1>
+ <a class="primary" href="${next}">${done === total ? 'Review' : done || state.podcastLast ? 'Continue' : 'Start'} ${icon('arrow')}</a><p>${escapeText(label)}</p></section>
+ <div class="podTabs">${podcastBands
+   .map(([id, name, level]) => {
+     const list = episodes.filter((ep) => ep.category === id)
+     return `<a href="#podcasts-${id}" ${id === current[0] ? 'aria-current="page"' : ''}>${name}<small>${level} · ${list.filter(podcastDone).length}/${list.length}</small></a>`
+   })
+   .join('')}</div>
+ <h2>${current[3]}</h2><p>${current[4]}</p>
+ <div class="podTags">${tags.map((tag) => `<button aria-pressed="false">${tag}</button>`).join('')}</div>
+ <div class="podFilters"><input id="podQuery" type="search" aria-label="Search all levels" placeholder="সব স্তরে বক্তা, পর্ব বা শব্দ খোঁজো…"></div>
  <div id="podList"></div>`
+  let tag = ''
   function update() {
-    const q = $('#podQuery').value.trim().toLowerCase(),
-      host = $('#podHost').value
+    const q = $('#podQuery').value.trim().toLowerCase()
+    if (q) {
+      const matches = podcastTracks.flatMap((t) =>
+        t.items.filter((e) => podcastMatches(e, q)),
+      )
+      $('#podList').innerHTML = matches.length
+        ? '<section class="box"><h3 class="pad">All levels · ' +
+          matches.length +
+          '</h3>' +
+          matches.map(podcastRow).join('') +
+          '</section>'
+        : '<p>No matching episodes</p>'
+      return
+    }
+    const match = (t) => t.items.some((e) => e.tag === tag)
     $('#podList').innerHTML =
-      podcastLevels
-        .map(([name, focus], i) => {
-          const level = episodes.filter((ep) => ep.level === i)
-          const matches = level.filter(
-            (ep) =>
-              (!host || ep.host === host) &&
-              [
-                ep.title,
-                ep.host,
-                ep.topic,
-                ep.word,
-                ep.bn,
-                podcastGroups[ep.group][0],
-                ep.index + 1,
-              ]
-                .join(' ')
-                .toLowerCase()
-                .includes(q),
-          )
-          if (!matches.length) return ''
-          return `<details class="box podLevel" ${q || host || active.level === i ? 'open' : ''}><summary>${i + 1}. ${name} · ${level.filter(podcastDone).length} / ${level.length}<small>${focus}</small></summary>${matches.map((ep, j) => (matches[j - 1]?.group !== ep.group ? '<h3>' + escapeText(podcastGroups[ep.group][0]) + '</h3>' : '') + podcastRow(ep)).join('')}</details>`
+      '<div class="podCards">' +
+      [...tracks]
+        .sort((a, b) => Number(match(b)) - Number(match(a)))
+        .map((t) => {
+          const count = t.items.filter(podcastDone).length
+          return `<a class="box pad podCard ${match(t) ? 'podMatch' : ''}" href="${t.route}">${speakerInfo(t)}<div class="between"><b>${count} / ${t.items.length} episodes</b>${icon('arrow')}</div><progress value="${count}" max="${t.items.length}" aria-label="${t.show}"></progress></a>`
         })
-        .join('') || '<p>No matching episodes</p>'
+        .join('') +
+      '</div>'
+  }
+  $('.podTags').onclick = (e) => {
+    const button = e.target.closest('button')
+    if (!button) return
+    tag = tag === button.textContent ? '' : button.textContent
+    for (const b of $('.podTags').children)
+      b.setAttribute('aria-pressed', b.textContent === tag)
+    $('#podQuery').value = ''
+    update()
   }
   $('#podQuery').oninput = update
-  $('#podHost').onchange = update
   update()
 }
+function podcastHostPage(t) {
+  state.podcastBand = t.category
+  save()
+  const first = firstOpen(t) || t.items[0]
+  const limit = t.id === 'time' && t.category === 'beginner' ? 40 : 50
+  const band = podcastBands.findIndex((b) => b[0] === t.category)
+  const suggest = podcastTracks.filter(
+    (o) => o !== t && o.category === t.category,
+  )
+  const next = podcastTracks.find(
+    (o) => o.category === podcastBands[band + 1]?.[0],
+  )
+  main.innerHTML = `<a class="green" href="#podcasts-${t.category}">${icon('back')} Podcasts · ${podcastBands[band][1]}</a>
+ <div class="grid podHost"><div class="lessonWrap"><section class="box pad">${speakerInfo(t)}<p>${t.tip}</p>
+ <a class="primary" href="${podcastLink(first)}">${firstOpen(t) ? 'Continue' : 'Review'} · ${first.order} ${icon('arrow')}</a>
+ <a class="green line" href="https://www.youtube.com/@${t.handle}" target="_blank" rel="noopener">YouTube channel ↗</a></section>
+ <section class="box"><h3 class="pad">Episodes · ${t.items.filter(podcastDone).length} / ${t.items.length}</h3>${t.items.slice(0, limit).map(podcastRow).join('')}
+ ${t.items.length > limit ? `<details class="podLevel" ${first.order > limit ? 'open' : ''}><summary>More · ${t.items.length - limit} episodes</summary>${t.items.slice(limit).map(podcastRow).join('')}</details>` : ''}</section></div>
+ <aside><section class="box pad"><h3>Same level</h3>${suggest.map((o) => `<a class="green line" href="${o.route}">${o.show}</a>`).join('')}</section>
+ ${next ? `<section class="box pad"><h3>Next level</h3><a class="green line" href="${next.route}">${next.show} ${icon('arrow')}</a></section>` : ''}</aside></div>`
+}
 function podcastLesson(ep) {
-  const key = podcastKey(ep),
-    prev = episodes[ep.index - 1],
-    nextEp = episodes[ep.index + 1]
+  const track = trackFor(ep),
+    key = podcastKey(ep),
+    prev = track.items[ep.order - 2],
+    nextEp = track.items[ep.order]
   const [unit, phrase, meaning, question] = podcastGroups[ep.group]
   const [level, , task] = podcastLevels[ep.level]
+  state.podcastBand = track.category
+  state.podcastHost = track.id
   state.podcastLast = ep.id
   state.lastSection = 'podcasts'
-  state.recent.podcasts = ep.title
+  state.recent.podcasts = track.name + ' · ' + ep.title
   save()
   const checks = [
     'লেখা না দেখে শুনেছি',
     '১০ সেকেন্ডের একটি অংশ তিনবার একই ছন্দে বলেছি',
     'নিজের উত্তর রেকর্ড করে শুনেছি',
   ]
-  main.innerHTML = `<div class="between"><a href="#podcasts" class="green">${icon('back')} Podcasts</a>${mark(key)}</div>
- <div class="lesson"><small>${level} · ${escapeText(unit)} · ${ep.index + 1} / ${episodes.length}</small><h1>${escapeText(ep.title)}</h1><div class="meta">${escapeText(ep.host)} · ${ep.time}</div><p>${escapeText(ep.topic)}</p></div>
+  main.innerHTML = `<div class="between"><a href="${track.route}" class="green">${icon('back')} ${track.show}</a>${mark(key)}</div>
+ <div class="lesson"><small>${level} · ${escapeText(unit)} · ${ep.order} / ${track.items.length}</small><h1>${escapeText(ep.title)}</h1><div class="meta">${escapeText(ep.host)} · ${ep.cefr} · ${ep.tag} · ${ep.time}</div><p>${escapeText(ep.topic)}</p></div>
  <div class="grid"><div class="lessonWrap">
  <section class="box"><iframe title="Podcast episode" allow="encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${ep.id}?rel=0"></iframe><div class="pad"><a class="green" href="https://www.youtube.com/watch?v=${ep.id}" target="_blank" rel="noopener">Watch on YouTube ↗</a></div></section>
  <section class="box pad"><h3>Words to practice</h3><p><b>${escapeText(ep.word)}</b> — ${escapeText(ep.bn)}</p><p><b>${escapeText(phrase)}</b> — ${escapeText(meaning)}</p>
@@ -162,7 +277,7 @@ function podcastLesson(ep) {
     logTask('podcasts', key, done)
     if (typeof key === 'number') logTask('listening', key, done)
     save()
-    if (done) go(nextEp ? podcastLink(nextEp) : '#podcasts')
+    if (done) go(nextEp ? podcastLink(nextEp) : track.route)
     else podcastLesson(ep)
   }
 }

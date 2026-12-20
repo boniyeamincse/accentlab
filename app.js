@@ -480,7 +480,9 @@ function render() {
   if (!hash || hash === 'home' || hash === 'daily') page = 'home'
   if (['learn', 'settings', 'vocabulary'].includes(hash)) page = hash
   const episode = episodes.find(ep => podcastLink(ep) === '#' + hash)
-  if (episode) page = 'podcasts'
+  const band = podcastBands.find(([id]) => hash === 'podcasts-' + id)
+  const host = podcastTracks.find(t => t.route === '#' + hash)
+  if (episode || band || host) page = 'podcasts'
   const phonicsLessonNow = phonicsLessons.find((x) => phonicsLink(x) === '#' + hash)
   if (phonicsLessonNow) page = 'phonics'
   if (custom) page = custom.id
@@ -491,7 +493,9 @@ function render() {
   }
   showNavigation()
   search = ''
-  if (episode) podcastLesson(episode)
+  if (band) podcastHome(band)
+  else if (host) podcastHostPage(host)
+  else if (episode) podcastLesson(episode)
   else if (phonicsLessonNow) phonicsLesson(phonicsLessonNow)
   else if (custom) custom.render(main)
   else if (page === 'home' || page === 'learn') dashboard(page === 'learn')

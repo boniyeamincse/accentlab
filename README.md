@@ -24,6 +24,12 @@ Edit sections.js to reorder cards, hide one with `enabled: false`, or add an obj
 }
 ```
 
+## Podcast directory
+
+Open /podcasts and choose Beginner (150), Intermediate (195), or Advanced (60). Listening Time has a separate track for longer stories. The ten shows contribute 405 distinct YouTube links, including 105 American English Podcast episodes at /host-shana. The 100 videos shared with Listening use the same progress, notes and bookmarks. The directory and practice prompts work offline. Playback uses YouTube online.
+
+Edit podcasts.csv, then run `python3 scripts/build-podcasts.py` before `node build.mjs`. Keep YouTube IDs stable. Number Order from 1 within each Host and Category pair. Add show profiles to podcast-hosts.js. The source roster in data/podcast-hosts.csv describes the original survey. The CEFR labels and speech speeds are estimates. YouTube oEmbed metadata was checked for the 405 selections. Full listening and guest accent review remain open.
+
 ## Listening path
 
 Open #listening or start at #lesson-240. Use the module selector to skip to a topic. The new lessons use separate progress from Accent and share notes and bookmarks. See listening.csv for the 100 new links in order. The spoken example in each lesson is a practice prompt, not a transcript. Local exercises remain available offline but video playback requires a connection.
